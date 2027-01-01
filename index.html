@@ -214,6 +214,12 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
     </div></div>
     <div class="in pad">
       <ul class="list" id="found"></ul>
+      <div id="mine">
+        <h2>Your regular courses</h2>
+        <button class="btn fill" id="mineGo" type="button"></button>
+        <p class="hint" id="mineMsg" role="status"></p>
+        <ul class="list" id="mineList"></ul>
+      </div>
       <h2 id="savedHead">Your courses</h2>
       <ul class="list" id="saved"></ul>
       <h2>Course not mapped?</h2>
@@ -595,15 +601,15 @@ function edges(from, mid, ring) {
 /* ---------- OpenStreetMap ---------- */
 const OSM = 'https://overpass.private.coffee/api/interpreter';   // free service that allows use in any project
 const wait = ms => new Promise(r => setTimeout(r, ms));
-async function askOsm(q, say) {
+async function askOsm(q, say, tries = 6) {
   if (navigator.onLine === false) throw Error('You need internet to download a course.');
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= tries; i++) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 50000);
     try {
       const r = await fetch(OSM, { method: 'POST', body: new URLSearchParams({ data: '[out:json][timeout:45];' + q }), signal: stop.signal });
       if (r.ok) { const j = await r.json(); if (!/error/i.test(j.remark || '')) return j.elements; }
     } catch (e) {} finally { clearTimeout(t); }
-    if (i < 6) { say('The free map service is busy. Trying again (' + i + ' of 5). Keep this open.'); await wait(8000); }
+    if (i < tries) { say('The free map service is busy. Trying again (' + i + ' of 5). Keep this open.'); await wait(8000); }
   }
   throw Error('The map service is too busy right now. Try again in a few minutes.');
 }
@@ -709,6 +715,60 @@ function row(name, sub, fn) {
   b.addEventListener('click', fn); li.append(b);
   return li;
 }
+// Saves downloaded courses, keeping pars and greens already set on this phone
+function keep(els, pickd) {
+  const got = readCourse(els, pickd);
+  for (const n of got) {
+    const old = courses.find(o => o.id === n.id);
+    if (old) n.holes.forEach((h, i) => { h.par = old.holes[i]?.par || h.par; h.mark = old.holes[i]?.mark || null; });
+    if (pickd.mine || old?.mine) n.mine = pickd.mine || old.mine;
+  }
+  const before = courses;
+  courses = [...courses.filter(o => !got.some(n => n.id === o.id)), ...got];
+  if (!saveGolf()) { courses = before; saveGolf(); throw Error('This phone is out of space for course maps. Delete one you no longer play, then try again.'); }
+  return got;
+}
+
+/* Regular courses: [name shown, name to match on the map]. Downloaded one by one, retrying until each is saved */
+const MINE = [['Royal Fremantle', 'Royal Fremantle'], ['The Cut', '^The Cut'], ['Nedlands', 'Nedlands'], ['Collier Park', 'Collier Park'], ['Wembley', 'Wembley'], ['Point Walter', 'Point Walter']];
+const missing = () => MINE.filter(([n]) => !courses.some(c => c.mine === n) && !(data.noMap || []).includes(n));
+let pulling = false;
+function renderMine(now) {
+  const left = missing();
+  $('mine').hidden = !left.length && !(data.noMap || []).length;
+  $('mineList').replaceChildren(...MINE.filter(([n]) => !courses.some(c => c.mine === n)).map(([n]) => {
+    const li = make('li'), d = make('div'), sm = make('small');
+    d.style.cssText = 'padding:9px 0;font:400 20px/1.2 var(--serif)';
+    sm.textContent = (data.noMap || []).includes(n) ? 'Not on the map yet. Set it up below.' : n === now ? 'Downloading...' : pulling ? 'Waiting' : 'Not downloaded';
+    d.append(n, sm); li.append(d); return li;
+  }));
+  $('mineGo').hidden = pulling || !left.length;
+  $('mineGo').textContent = left.length === 1 ? 'Download ' + left[0][0] : 'Download ' + (left.length === MINE.length ? 'all ' : 'the other ') + left.length;
+}
+async function pullMine() {
+  if (pulling) return; pulling = true;
+  data.wantMine = true; save();
+  for (let go = 0; go < 60 && missing().length; go++) {
+    const [n, match] = missing()[go % missing().length];       // moves on to the next course if one is refused
+    renderMine(n);
+    try {
+      const g = '[golf~"^(hole|green|fairway|tee|bunker|water_hazard|lateral_water_hazard)$"](around.c:500)';
+      const els = await askOsm(`wr[leisure=golf_course][name~"${match}",i](-32.75,115.5,-31.6,116.1)->.c;.c out geom;(wr${g};way[natural=water](around.c:100);way[natural=wood](around.c:100););out geom;`, () => {}, 1);
+      const self = els.filter(e => e.tags?.leisure === 'golf_course').sort((a, b) => size(b) - size(a))[0];
+      if (self) keep(els, { type: self.type, osmId: self.id, name: self.tags.name, mine: n });
+      else { data.noMap = [...(data.noMap || []), n]; save(); }
+      $('mineMsg').textContent = ''; renderCourse();
+    } catch (e) {
+      $('mineMsg').textContent = navigator.onLine === false ? 'No internet. This carries on next time you open the app.' : /space/.test(e.message) ? e.message : 'The free map service is busy, so this keeps trying. You can use the rest of the app, just keep it open.';
+      if (navigator.onLine === false || /space/.test(e.message)) break;
+    }
+    if (missing().length) await wait(10000);
+  }
+  pulling = false; renderMine();
+}
+const size = e => { const b = e.bounds; return b ? (b.maxlat - b.minlat) * (b.maxlon - b.minlon) : 0; };
+$('mineGo').addEventListener('click', pullMine);
+
 async function download(c) {
   if (busy) return; busy = true;
   say('Downloading ' + c.name + '...'); scrollTo(0, 0);
@@ -716,14 +776,7 @@ async function download(c) {
     const box = '(' + [c.b.minlat - 0.0005, c.b.minlon - 0.0005, c.b.maxlat + 0.0005, c.b.maxlon + 0.0005].join() + ')';
     const g = '[golf~"^(hole|green|fairway|tee|bunker|water_hazard|lateral_water_hazard)$"]';
     const els = await askOsm(`${c.type}(${c.osmId});out geom;(wr${g}${box};wr[natural=water]${box};way[natural=wood]${box};way[landuse=forest]${box};);out geom;`, say);
-    const got = readCourse(els, c).map(n => {          // keep pars and greens already saved on this phone
-      const old = courses.find(o => o.id === n.id);
-      if (old) n.holes.forEach((h, i) => { h.par = old.holes[i]?.par || h.par; h.mark = old.holes[i]?.mark || null; });
-      return n;
-    });
-    const before = courses;
-    courses = [...courses.filter(o => !got.some(n => n.id === o.id)), ...got];
-    if (!saveGolf()) { courses = before; saveGolf(); throw Error('This phone is out of space for course maps. Delete one you no longer play, then try again.'); }
+    const got = keep(els, c);
     $('found').replaceChildren();
     const n = got.reduce((a, x) => a + x.mapped, 0);
     if (got.length > 1) { say(c.name + ' has more than one course. Pick one below.'); renderCourse(); }
@@ -776,11 +829,12 @@ function renderCourse() {
   const c = course();
   $('pick').hidden = !!c; $('holeView').hidden = !c;
   if (!c) {
+    if (!pulling) renderMine();
     $('savedHead').hidden = !courses.length;
     $('saved').replaceChildren(...courses.map(o => {
       const li = row(o.name, o.holes.length + ' holes, ' + (o.mapped ? (o.mapped < o.holes.length ? o.mapped + ' mapped' : 'mapped') : 'set up by you'), () => open18(o.id));
       const del = make('button', 'del'); del.type = 'button'; del.textContent = '\u00d7'; del.setAttribute('aria-label', 'Delete ' + o.name);
-      twoTap(del, 'Delete', () => { courses = courses.filter(x => x !== o); saveGolf(); renderCourse(); });
+      twoTap(del, 'Delete', () => { courses = courses.filter(x => x !== o); saveGolf(); if (o.mine) { data.wantMine = false; save(); } renderCourse(); });
       li.append(del); return li;
     }));
     return;
@@ -973,6 +1027,7 @@ function go(id) {
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.pg)));
 
 renderRows(); loadSettings(); showDir(); renderCourse(); renderCard(); save();
+if (data.wantMine && missing().length) pullMine();   // carry on with downloads that did not finish
 
 /* Keeps the shot on screen when a new version of the page loads */
 const hot = window.claude?.hot;
