@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golf Yardage Book</title>
+<meta name="claude:search" content="A golf yardage book and wind calculator. The player enters carry distances for each club in metres or yards, then turns a compass dial to the wind and sees what distance the shot plays and what percentage of which club to hit. Bottle green, white and brass, styled like a country club scorecard.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yardages">
+<meta name="theme-color" content="#0e2f25">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+/* Clubhouse: bottle green, white card, brass, claret for the wind arrow. iPhone's own fonts, so it looks right offline. */
+:root{--green:#0e2f25;--deep:#09221a;--paper:#fff;--ink:#14251e;--soft:#58685f;--rule:#dcd6c3;--brass:#c9a961;--brassink:#7d6226;--claret:#8a1f31;
+--serif:Baskerville,"Libre Baskerville",Georgia,serif;--sans:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--green)}
+body{margin:0;font-variant-numeric:lining-nums;color-scheme:light;background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans);min-height:100vh;min-height:100dvh;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.in,header>div{max-width:600px;margin-inline:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.page{display:none}.page.active{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--green);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 18px 12px}
+header>div{display:flex;align-items:center;gap:11px}
+header svg{width:34px;height:40px;flex:none}
+h1{font:400 25px/1.1 var(--serif);margin:0;flex:1}
+.seg{display:flex;flex:none;border:1px solid var(--brass);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:none;color:#e9dfc4;font-size:14px;font-weight:500;min-height:44px;padding:0 11px}
+.seg button.on{background:var(--brass);color:var(--deep);font-weight:600}
+
+#pg-yardage{border-top:1px solid var(--brass);padding:0 18px 24px}
+.hint{font-size:14px;color:var(--soft);margin:14px 0 8px}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;font-weight:500;color:var(--brassink);text-align:left;padding:8px 0;border-bottom:2px solid var(--green)}
+td{padding:0;border-bottom:1px solid var(--rule)}
+.num{text-align:right;width:76px}
+.cell{display:block;width:100%;min-height:50px;border:0;background:none;padding:0;border-radius:0;font:400 20px/1.2 var(--serif)}
+.cell.n{text-align:right;color:var(--soft);font-size:20px;appearance:textfield;-moz-appearance:textfield}
+.cell.n.main{color:var(--green);font-size:26px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+th.x{width:44px}
+.del{width:100%;min-height:44px;border:0;background:none;color:#8b958f;font-size:20px;text-align:right;padding:0 2px 0 0}
+.del.sure{color:var(--claret);font-size:14px;font-weight:600}
+.btn{width:100%;min-height:48px;border:1px solid var(--green);border-radius:4px;background:none;color:var(--green);font-weight:600}
+.btn.fill{background:var(--green);color:#fff}
+h2{font:400 22px/1.2 var(--serif);margin:30px 0 10px}
+.box{display:block;width:100%;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:12px;font-size:16px}
+textarea.box{resize:vertical}
+.two{display:flex;gap:10px;margin-top:10px}.two>*{flex:1}
+label.l{display:block;font-size:14px;color:var(--soft);margin-bottom:5px}
+
+.green{background:linear-gradient(var(--green),var(--deep));color:#fff;padding:4px 18px 16px;border-bottom:3px solid var(--brass)}
+.fields{display:flex;gap:22px}.fields label{flex:1;font-size:14px;color:#d9cfb2}
+.fields input{display:block;width:100%;border:0;border-bottom:1px solid var(--brass);border-radius:0;background:none;color:#fff;font:400 32px/1.1 var(--serif);padding:3px 0 5px;appearance:textfield;-moz-appearance:textfield}
+.fields input::placeholder{color:#6d8a7d}
+.dial{width:min(236px,62vw);margin:16px auto 0;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.dial svg{display:block;width:100%;pointer-events:none}
+.dir{text-align:center;font:400 21px/1.2 var(--serif);margin:10px 0 0}
+.tip{text-align:center;font-size:14px;color:#b9c8bf;margin:3px 0 0}
+.result{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;align-items:center;padding:16px 18px 0}
+.plays{border-right:1px solid var(--rule);padding-right:20px;font-size:14px;color:var(--brassink)}
+#play{display:block;font:400 54px/1 var(--serif);color:var(--green);white-space:nowrap}
+#club{font:400 27px/1.12 var(--serif);overflow-wrap:anywhere}
+#alt{font-size:14px;color:var(--soft);margin-top:4px}
+.more{grid-column:1/-1;border-top:1px solid var(--rule);margin-top:10px;padding-top:10px;font-size:15px;color:var(--soft)}
+.more p{margin:0}
+details{margin:20px 18px 24px;border-block:1px solid var(--rule)}
+summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;color:var(--green);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 24px var(--serif);color:var(--brassink)}details[open] summary::after{content:"\2212"}
+details>.two{margin:0 0 10px}
+
+nav{position:fixed;inset:auto 0 0;background:var(--green);border-top:1px solid var(--brass);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;max-width:300px;min-height:64px;border:0;background:none;color:#a9bab1;font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav button.on{color:#ecd596}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header><div>
+  <svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1.5C12 4 7 5 2 5v15c0 9 6 15 15 18.500C26 35 32 29 32 20V5C27 5 22 4 17 1.500Z" fill="#09221a" stroke="#c9a961" stroke-width="1.500"/><path d="M15 10v20" stroke="#ecd596" stroke-width="1.600" stroke-linecap="round"/><path d="M15.500 10l10 3.800-10 3.800Z" fill="#c9a961"/><path d="M8 30c4-2.600 14-2.600 18 0" fill="none" stroke="#c9a961" stroke-width="1.400" stroke-linecap="round"/></svg>
+  <h1 id="title">Yardage Book</h1>
+  <div class="seg" id="seg" role="group" aria-label="Measurement"><button type="button" data-u="m">Metres</button><button type="button" data-u="yd">Yards</button></div>
+</div></header>
+
+<main>
+<section class="page active" id="pg-yardage"><div class="in">
+  <p class="hint">Your carry distances. Type in either column and the other fills in. Replace the examples with your own.</p>
+  <table>
+    <thead><tr><th>Club</th><th class="num" id="u1">Metres</th><th class="num" id="u2">Yards</th><th class="x"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button class="btn" id="addRow" type="button" style="margin-top:16px">Add a club</button>
+
+  <h2>Notes</h2>
+  <textarea class="box" id="notes" rows="4" aria-label="Notes" placeholder="Half swings, ball, course notes"></textarea>
+
+  <h2>Wind speed unit</h2>
+  <select class="box" id="uS" aria-label="Wind speed unit"><option value="km/h">km/h</option><option value="mph">mph</option></select>
+
+  <h2>Backup</h2>
+  <textarea class="box" id="backup" rows="3" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea>
+  <div class="two"><button class="btn fill" id="exportBtn" type="button">Copy backup</button><button class="btn" id="importBtn" type="button">Restore</button></div>
+  <p class="hint" id="backupMsg" role="status">Everything saves on this phone. Keep a copy of the backup text in your notes.</p>
+  <p class="hint" id="offline"></p>
+</div></section>
+
+<section class="page" id="pg-wind">
+  <div class="green"><div class="in">
+    <div class="fields">
+      <label>Distance (<span class="ud">m</span>)<input id="dist" type="number" inputmode="decimal" placeholder="150"></label>
+      <label>Wind (<span class="us">km/h</span>)<input id="ws" type="number" inputmode="decimal" placeholder="0"></label>
+    </div>
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Wind direction" aria-valuemin="0" aria-valuemax="355" aria-valuenow="0">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <defs><linearGradient id="bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0dca4"/><stop offset="1" stop-color="#94742f"/></linearGradient></defs>
+        <circle cx="120" cy="123" r="116" fill="#05150f"/>
+        <circle cx="120" cy="119" r="117" fill="url(#bz)"/>
+        <circle cx="120" cy="119" r="107" fill="#94742f"/>
+        <circle cx="120" cy="120" r="105" fill="#fdfcf7"/>
+        <circle cx="120" cy="120" r="71" fill="none" stroke="#dcd6c3"/>
+        <g id="ticks" stroke="#0e2f25" stroke-linecap="round"></g>
+        <path d="M118 31v17" stroke="#0e2f25" stroke-width="2" stroke-linecap="round"/><path d="M119 31l12 4.500-12 4.500Z" fill="#0e2f25"/>
+        <text x="120" y="206" text-anchor="middle" font-size="14" font-family="Baskerville,Georgia,serif" fill="#0e2f25">You</text>
+        <g id="arrow"><path d="M120 56l-7 10v58h7Z" fill="#a83347"/><path d="M120 56l7 10v58h-7Z" fill="#8a1f31"/><path d="M120 186l-24-50 24 7Z" fill="#a83347"/><path d="M120 186l24-50-24 7Z" fill="#6f1524"/><path d="M113 122h7v22l-7-2Z" fill="#a83347"/><path d="M120 122h7v20l-7 2Z" fill="#8a1f31"/></g>
+        <circle cx="120" cy="120" r="9" fill="url(#bz)" stroke="#7d6226"/>
+      </svg>
+    </div>
+    <p class="dir" id="dirLabel"></p>
+    <p class="tip">Turn the arrow the way the wind blows</p>
+  </div></div>
+  <div class="in">
+    <div class="result">
+      <div class="plays">Plays<span id="play">--</span></div>
+      <div><div id="club"></div><div id="alt"></div></div>
+      <div class="more"><p id="pdetail"></p><p id="cross"></p></div>
+    </div>
+    <details><summary>Adjust the wind effect</summary>
+      <div class="two">
+        <div><label class="l" for="kH">Headwind, % per mph</label><input class="box" id="kH" type="number" step="0.1" inputmode="decimal"></div>
+        <div><label class="l" for="kT">Tailwind, % per mph</label><input class="box" id="kT" type="number" step="0.1" inputmode="decimal"></div>
+      </div>
+      <p class="hint">A rule of thumb: each mph into the wind adds 1% to the shot, each mph behind takes off 0.5%. Wind in km/h is converted for you. Change these to suit your ball flight.</p>
+    </details>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button type="button" class="on" data-pg="pg-yardage" data-title="Yardage Book"><svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2ZM5 19a2 2 0 0 1 2-2h12M9 7h6M9 11h6"/></svg>Yardages</button>
+  <button type="button" data-pg="pg-wind" data-title="Wind"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/></svg>Wind</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'yardbook.v1';
+const DEFAULT_CLUBS = [
+  ['Driver',210],['3 Wood',195],['5 Wood',183],['4 Hybrid',174],['5 Iron',165],
+  ['6 Iron',155],['7 Iron',146],['8 Iron',137],['9 Iron',128],['Pitching Wedge',119],
+  ['Gap Wedge',107],['Sand Wedge',96],['Lob Wedge',82]
+];
+const OLD_EXAMPLES = '230,215,200,190,180,170,160,150,140,130,117,105,90';
+
+/* ---------- Saved data ---------- */
+let data = null;
+try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!data || !Array.isArray(data.clubs)) {
+  data = { clubs: DEFAULT_CLUBS.map(([name, yds]) => ({ name, yds })), notes: '', settings: {} };
+}
+
+// Club distances (c.yds) are always stored in metres; yards are worked out for display.
+// Data from the first version: untouched yard examples become metre examples.
+function tidy() {
+  data.settings = Object.assign({ kH: 1, kT: 0.5, uS: 'km/h' }, data.settings);
+  if (data.v !== 2 || !['m', 'yd'].includes(data.settings.uD)) data.settings.uD = 'm';
+  if (data.v !== 2 && data.clubs.map(c => c.yds).join() === OLD_EXAMPLES) {
+    data.clubs.forEach((c, i) => { c.yds = DEFAULT_CLUBS[i][1]; });
+  }
+  data.v = 2;
+}
+tidy();
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { $('backupMsg').textContent = 'This browser is blocking saving, so changes will be lost when you close it.'; }
+}
+
+const PER = { m: 1, yd: 1.0936133 };   // units per metre
+const UNIT_NAMES = { m: 'Metres', yd: 'Yards' };
+const unitOrder = () => data.settings.uD === 'yd' ? ['yd', 'm'] : ['m', 'yd'];
+const shown = (metres, un) => metres == null ? '' : Math.round(metres * PER[un]);
+
+/* ---------- Yardages ---------- */
+const make = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+
+function renderRows() {
+  const order = unitOrder();
+  $('rows').replaceChildren(...data.clubs.map((c, i) => {
+    const name = make('input', 'cell');
+    name.value = c.name; name.placeholder = 'Club name'; name.setAttribute('aria-label', 'Club name');
+    name.addEventListener('input', () => { c.name = name.value; save(); updateWind(); });
+
+    const boxes = order.map((un, k) => {
+      const box = make('input', 'cell n' + (k ? '' : ' main'));
+      box.type = 'number'; box.inputMode = 'numeric'; box.placeholder = '0';
+      box.setAttribute('aria-label', UNIT_NAMES[un]);
+      box.value = shown(c.yds, un);
+      box.addEventListener('focus', () => box.select());
+      box.addEventListener('input', () => {
+        c.yds = box.value === '' ? null : Number(box.value) / PER[un];
+        boxes[1 - k].value = shown(c.yds, order[1 - k]);
+        save(); updateWind();
+      });
+      return box;
+    });
+
+    const del = make('button', 'del');
+    del.type = 'button'; del.textContent = '\u00d7'; del.setAttribute('aria-label', 'Delete club');
+    del.addEventListener('click', () => {
+      if (!del.classList.contains('sure')) {
+        del.classList.add('sure'); del.textContent = 'Delete'; 
+        setTimeout(() => { del.classList.remove('sure'); del.textContent = '\u00d7'; }, 3000);
+        return;
+      }
+      data.clubs.splice(i, 1); save(); renderRows(); updateWind();
+    });
+
+    const tr = make('tr');
+    [name, ...boxes, del].forEach((el, k) => {
+      const td = make('td', k === 1 || k === 2 ? 'num' : '');
+      td.append(el); tr.append(td);
+    });
+    return tr;
+  }));
+}
+
+$('addRow').addEventListener('click', () => {
+  data.clubs.push({ name: '', yds: null });
+  save(); renderRows();
+  $('rows').lastElementChild.querySelector('input').focus();
+});
+$('notes').addEventListener('input', () => { data.notes = $('notes').value; save(); });
+
+$('exportBtn').addEventListener('click', async () => {
+  $('backup').value = JSON.stringify(data);
+  $('backup').select();
+  try { await navigator.clipboard.writeText($('backup').value); $('backupMsg').textContent = 'Copied. Paste it into your notes to keep it safe.'; }
+  catch (e) { $('backupMsg').textContent = 'Copy the text above and keep it somewhere safe.'; }
+});
+$('importBtn').addEventListener('click', () => {
+  try {
+    const p = JSON.parse($('backup').value);
+    if (!Array.isArray(p.clubs)) throw 0;
+    data = p; tidy(); save(); renderRows(); loadSettings(); updateWind();
+    $('backupMsg').textContent = 'Backup restored.';
+  } catch (e) { $('backupMsg').textContent = 'That is not a full backup. Paste all of the backup text and try again.'; }
+});
+
+/* ---------- Units and settings ---------- */
+function loadSettings() {
+  for (const k of ['kH', 'kT', 'uS']) $(k).value = data.settings[k];
+  $('notes').value = data.notes || '';
+  showUnits();
+}
+function showUnits() {
+  document.querySelectorAll('.ud').forEach(e => e.textContent = data.settings.uD);
+  document.querySelectorAll('.us').forEach(e => e.textContent = data.settings.uS);
+  unitOrder().forEach((un, k) => $('u' + (k + 1)).textContent = UNIT_NAMES[un]);
+  document.querySelectorAll('#seg button').forEach(b => {
+    const on = b.dataset.u === data.settings.uD;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  });
+}
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => {
+  const from = data.settings.uD, to = b.dataset.u;
+  if (from === to) return;
+  const d = parseFloat($('dist').value);
+  if (!isNaN(d)) $('dist').value = Math.round(d / PER[from] * PER[to]);
+  data.settings.uD = to;
+  save(); showUnits(); renderRows(); updateWind();
+}));
+$('uS').addEventListener('change', () => { data.settings.uS = $('uS').value; save(); showUnits(); updateWind(); });
+for (const k of ['kH', 'kT']) $(k).addEventListener('input', () => {
+  const v = parseFloat($(k).value);
+  data.settings[k] = isNaN(v) ? { kH: 1, kT: 0.5 }[k] : v;
+  save(); updateWind();
+});
+
+/* ---------- Wind ---------- */
+let turn = 0, lastPt = null;
+const windFrom = () => Math.round(turn / 5) * 5 % 360;   // clockwise from the target
+
+function updateWind() {
+  const d = parseFloat($('dist').value), w = Math.max(0, parseFloat($('ws').value) || 0);
+  const s = data.settings, u = ' ' + s.uD;
+  const put = o => { for (const k in o) $(k).textContent = o[k]; };
+  if (!(d > 0)) return put({ play: '--', club: 'Enter a distance', alt: '', pdetail: 'Add the wind speed, then turn the arrow.', cross: '' });
+
+  const a = windFrom() * Math.PI / 180;
+  const head = (s.uS === 'km/h' ? w * 0.621371 : w) * Math.cos(a);   // mph, + into, - behind
+  const side = w * Math.sin(a);                                       // + from the right
+  const adj = d * head / 100 * (head >= 0 ? s.kH : s.kT);
+  const play = Math.round(d + adj), diff = Math.round(adj);
+  put({
+    play: play + u,
+    pdetail: diff === 0 ? 'No change for head or tail wind.' : Math.abs(diff) + u + (diff > 0 ? ' added for the headwind.' : ' taken off for the tailwind.'),
+    cross: Math.abs(side) < 0.5 ? '' : Math.round(Math.abs(side)) + ' ' + s.uS + ' across from the ' + (side > 0 ? 'right' : 'left') + '. Aim ' + (side > 0 ? 'right' : 'left') + ' of the target.'
+  });
+
+  // Shortest club in the player's own list that reaches, as a % of its full carry
+  const clubs = data.clubs.filter(c => c.yds > 0 && c.name.trim())
+    .map(c => ({ name: c.name, n: shown(c.yds, s.uD) })).sort((x, y) => x.n - y.n);
+  if (!clubs.length) return put({ club: 'No clubs yet', alt: 'Add them on the Yardages page.' });
+  const i = clubs.findIndex(c => c.n >= play);
+  if (i < 0) {
+    const top = clubs[clubs.length - 1];
+    return put({ club: 'Full ' + top.name, alt: 'Your longest club, ' + (play - top.n) + u + ' short.' });
+  }
+  const c = clubs[i], down = clubs[i - 1], pct = Math.round(play / c.n * 100);
+  put({
+    club: (pct >= 100 ? 'Full ' : pct + '% ') + c.name,
+    alt: 'Full is ' + c.n + u + '.' + (pct < 100 && down ? ' Or a full ' + down.name + ', ' + (play - down.n) + u + ' short.' : '')
+  });
+}
+for (const k of ['dist', 'ws']) $(k).addEventListener('input', updateWind);
+
+/* ---------- Dial ---------- */
+const dial = $('dial');
+const DIRS = ['Straight into you', 'Into you, from the right', 'Across, from the right', 'Helping, from the right',
+  'Straight behind you', 'Helping, from the left', 'Across, from the left', 'Into you, from the left'];
+$('ticks').innerHTML = Array.from({ length: 72 }, (_, i) =>
+  `<path d="M120 20V${i % 18 ? i % 6 ? 24 : 28 : 30}" stroke-width="${i % 6 ? 0.8 : 2}" transform="rotate(${i * 5} 120 120)"/>`).join('');
+
+function showDir() {
+  const a = windFrom(), label = DIRS[Math.round(a / 45) % 8];
+  $('arrow').setAttribute('transform', `rotate(${a} 120 120)`);
+  $('dirLabel').textContent = label;
+  dial.setAttribute('aria-valuenow', a); dial.setAttribute('aria-valuetext', label);
+  updateWind();
+}
+const pointerAngle = e => {
+  const r = dial.getBoundingClientRect();
+  return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+};
+dial.addEventListener('pointerdown', e => {
+  lastPt = pointerAngle(e);
+  document.activeElement?.blur();   // closes the keypad
+  try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+});
+dial.addEventListener('pointermove', e => {
+  if (lastPt === null) return;
+  const p = pointerAngle(e);
+  turn = (turn + (p - lastPt + 540) % 360 - 180 + 360) % 360;
+  lastPt = p; showDir();
+});
+for (const t of ['pointerup', 'pointercancel']) dial.addEventListener(t, () => { lastPt = null; });
+dial.addEventListener('keydown', e => {
+  const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+  if (!step) return;
+  e.preventDefault(); turn = (windFrom() + step + 360) % 360; showDir();
+});
+
+/* ---------- Pages ---------- */
+function go(id) {
+  document.querySelectorAll('nav button').forEach(b => {
+    const on = b.dataset.pg === id;
+    b.classList.toggle('on', on); if (on) $('title').textContent = b.dataset.title;
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.pg)));
+
+renderRows(); loadSettings(); showDir(); save();
+
+/* Keeps the shot on screen when a new version of the page loads */
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ d: $('dist').value, w: $('ws').value, turn, pg: document.querySelector('.page.active').id }));
+hot?.ready?.(s => { if (!s?.pg) return; $('dist').value = s.d; $('ws').value = s.w; turn = s.turn || 0; go(s.pg); showDir(); });
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.ready.then(() => { $('offline').textContent = 'Ready to use offline.'; });
+}
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
