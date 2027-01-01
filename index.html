@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Golf Yardage Book</title>
-<meta name="claude:search" content="A golf yardage book and wind calculator. The player enters carry distances for each club in metres or yards, then turns a compass dial to the wind and sees what distance the shot plays and what percentage of which club to hit. Bottle green, white and brass, styled like a country club scorecard.">
+<meta name="claude:search" content="A golf yardage book and wind calculator. The player enters carry distances for each club in metres or yards, then turns a compass dial to the wind and sees what distance the shot plays and what percentage of which club to hit. It also has course maps with GPS distances to each green, a scorecard and a wedge chart. Bottle green, white and brass, styled like a country club scorecard.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Yardages">
@@ -79,6 +79,53 @@ nav{position:fixed;inset:auto 0 0;background:var(--green);border-top:1px solid v
 nav button{flex:1;max-width:300px;min-height:64px;border:0;background:none;color:#a9bab1;font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 nav button.on{color:#ecd596}
 nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* Wedge chart */
+.wedge .num{width:62px}.wedge .cell{min-height:46px}.wedge .cell.n{color:var(--green);font-size:22px}
+.wedge output{display:block;text-align:right;font:400 22px var(--serif);color:var(--soft)}
+.wedge td:first-child{font:400 19px/1.15 var(--serif);padding-right:6px;overflow-wrap:anywhere}
+
+/* Course */
+[hidden]{display:none!important}
+.pad{padding:0 18px 24px}
+.find{display:flex;gap:8px}.find input{flex:1;min-height:48px;border:1px solid var(--brass);border-radius:4px;background:#fff;color:var(--ink);padding:0 12px;font-size:16px}
+.gold{min-height:48px;border:1px solid var(--brass);border-radius:4px;background:var(--brass);color:var(--deep);font-weight:600;padding:0 16px}
+.line{min-height:48px;border:1px solid var(--brass);border-radius:4px;background:none;color:#f0e4c2;font-weight:600;padding:0 16px}
+.green .say{font-size:14px;color:#cfdad3;margin:10px 0 0}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
+.list button.pick{flex:1;text-align:left;border:0;background:none;min-height:56px;padding:8px 0;font:400 20px/1.2 var(--serif)}
+.list small{display:block;font:400 14px/1.3 var(--sans);color:var(--soft)}
+.list .del{flex:none;width:58px}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step button{flex:none;width:48px;height:48px;border:1px solid var(--brass);border-radius:50%;background:none;color:#f0e4c2;font:400 26px/1 var(--serif)}
+.step div{text-align:center}.step b{display:block;font:400 28px/1.1 var(--serif)}.step span{font-size:14px;color:#cfdad3}
+#map{display:block;width:calc(100% + 36px);margin:12px -18px 0;height:clamp(250px,42vh,400px);background:#1c4a37;touch-action:manipulation}
+@media(min-width:640px){#map{width:100%;margin-inline:0}}
+#map text{font:600 13px var(--sans);fill:#fff;paint-order:stroke;stroke:#0e2f25;stroke-width:4px;stroke-linejoin:round}
+.nomap{min-height:120px;display:grid;place-content:center;text-align:center;color:#cfdad3;padding:16px}
+.fmb{display:grid;grid-template-columns:1fr 1.5fr 1fr;text-align:center;align-items:end;padding:14px 0 10px;border-bottom:1px solid var(--rule)}
+.fmb span{display:block;font-size:14px;color:var(--brassink)}.fmb b{font:400 30px/1.1 var(--serif);color:var(--soft)}.fmb b#dMid{font-size:54px;line-height:1;color:var(--green)}
+.src{text-align:center;font-size:14px;color:var(--soft);margin:10px 0}
+.credit{font-size:13px;color:var(--soft);margin:18px 0 0}.credit a{color:inherit}
+.pars{display:flex;border:1px solid var(--green);border-radius:4px;overflow:hidden}
+.pars button+button{border-left:1px solid var(--rule)!important}
+.pars button{flex:1;min-height:46px;border:0;background:none;color:var(--green);font-weight:600}.pars button.on{background:var(--green);color:#fff}
+.field{margin:14px 0}
+
+/* Scorecard */
+.total{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #3c5a4d;padding-bottom:10px;margin-bottom:12px}
+.total b{font:400 44px/1 var(--serif)}.total span{font-size:14px;color:#cfdad3;text-align:right}
+.count{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule)}
+.count>span{font:400 20px/1.2 var(--serif)}.count small{display:block;font:400 14px var(--sans);color:var(--soft)}
+.count>div{display:flex;align-items:center;gap:6px}
+.count>div button{width:52px;height:52px;border:1px solid var(--green);border-radius:50%;background:none;color:var(--green);font:400 28px/1 var(--serif)}
+.count output{width:56px;text-align:center;font:400 36px/1 var(--serif);color:var(--green)}
+.count .pars{width:176px;gap:0}.count .pars button{width:auto;height:46px;border:0;border-radius:0;font:600 15px var(--sans)}.count .pars button.on{color:#fff;background:var(--green)}
+.card th,.card td{text-align:center;padding:0;height:40px;font-size:15px}.card th{font-size:13px}
+.card td:first-child{color:var(--brassink)}.card tbody tr{cursor:pointer}.card tr.now td{background:#f3efe2}
+.card tr.sum td{font-weight:600;background:#eef2ee;border-bottom-color:#c9d4cc}
+.card i{font:400 20px/28px var(--serif);display:inline-block;min-width:30px;height:30px;border:1px solid transparent}
+.card i.un{border-color:var(--claret);border-radius:50%;color:var(--claret)}.card i.ov{border-color:#8fa097}
 </style>
 </head>
 <body>
@@ -97,6 +144,14 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
   </table>
   <button class="btn" id="addRow" type="button" style="margin-top:16px">Add a club</button>
 
+  <h2>Wedge chart</h2>
+  <table class="wedge">
+    <thead><tr><th>Club</th><th class="num">Half</th><th class="num">3/4</th><th class="num">Full</th><th class="x"></th></tr></thead>
+    <tbody id="wedges"></tbody>
+  </table>
+  <p class="hint">In <span id="wedgeUnit">metres</span>. Fill in your half and three-quarter swings. Full comes from the list above.</p>
+  <select class="box" id="addWedge" aria-label="Add a club to the wedge chart"></select>
+
   <h2>Notes</h2>
   <textarea class="box" id="notes" rows="4" aria-label="Notes" placeholder="Half swings, ball, course notes"></textarea>
 
@@ -106,7 +161,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
   <h2>Backup</h2>
   <textarea class="box" id="backup" rows="3" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea>
   <div class="two"><button class="btn fill" id="exportBtn" type="button">Copy backup</button><button class="btn" id="importBtn" type="button">Restore</button></div>
-  <p class="hint" id="backupMsg" role="status">Everything saves on this phone. Keep a copy of the backup text in your notes.</p>
+  <p class="hint" id="backupMsg" role="status">Everything saves on this phone. The backup holds your clubs, notes, rounds and courses you set up yourself. Downloaded course maps can be downloaded again.</p>
   <p class="hint" id="offline"></p>
 </div></section>
 
@@ -149,11 +204,79 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
     </details>
   </div>
 </section>
+
+<section class="page" id="pg-course">
+  <div id="pick">
+    <div class="green"><div class="in">
+      <form class="find" id="findForm"><input id="findName" type="search" enterkeyhint="search" aria-label="Course name" placeholder="Course name" autocomplete="off"><button class="gold">Search</button></form>
+      <button class="line" id="findNear" type="button" style="width:100%;margin-top:10px">Courses near me</button>
+      <p class="say" id="findMsg" role="status">Searches Australia and New Zealand. Download a course once and it works with no signal.</p>
+    </div></div>
+    <div class="in pad">
+      <ul class="list" id="found"></ul>
+      <h2 id="savedHead">Your courses</h2>
+      <ul class="list" id="saved"></ul>
+      <h2>Course not mapped?</h2>
+      <p class="hint" style="margin-top:0">Set it up yourself, then save each green once while you stand on it.</p>
+      <input class="box" id="ownName" aria-label="Name of your course" placeholder="Course name">
+      <div class="two"><button class="btn" id="own18" type="button">18 holes</button><button class="btn" id="own9" type="button">9 holes</button></div>
+      <p class="credit">Course maps &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Your location stays on this phone, except that "Courses near me" sends it to the map service to search.</p>
+    </div>
+  </div>
+  <div id="holeView" hidden>
+    <div class="green" style="padding-bottom:0"><div class="in">
+      <div class="step"><button type="button" data-hole="-1" aria-label="Previous hole">&lsaquo;</button><div><b id="holeName"></b><span id="holeInfo"></span></div><button type="button" data-hole="1" aria-label="Next hole">&rsaquo;</button></div>
+      <svg id="map" role="img" aria-label="Map of the hole"></svg>
+      <p class="nomap" id="noMap"></p>
+    </div></div>
+    <div class="in pad">
+      <div class="fmb"><div><span>Front</span><b id="dFront"></b></div><div><span>Middle</span><b id="dMid"></b></div><div><span>Back</span><b id="dBack"></b></div></div>
+      <p class="src" id="dSrc" role="status"></p>
+      <div class="two"><button class="btn fill" id="gps" type="button">Start GPS</button><button class="btn" id="toWind" type="button"></button></div>
+      <button class="btn" id="clearSpot" type="button" style="margin-top:10px">Clear the spot</button>
+      <details style="margin:20px 0 0"><summary>Fix this hole</summary>
+        <div class="field"><label class="l">Par</label><div class="pars" id="holePar"></div></div>
+        <p class="hint">Stand in the middle of the green with GPS on, then save it. This replaces the mapped green for this hole.</p>
+        <div class="two" style="margin-bottom:14px"><button class="btn" id="markGreen" type="button">Save green here</button><button class="btn" id="unmark" type="button">Undo saved green</button></div>
+      </details>
+      <button class="btn" id="changeCourse" type="button" style="margin-top:18px">Change course</button>
+      <p class="credit" id="mapCredit">Course map &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, drawn by volunteers. Check it against a marker before you trust it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="pg-card">
+  <div id="roundOn" hidden>
+    <div class="green"><div class="in">
+      <div class="total"><b id="rTotal"></b><span id="rInfo"></span></div>
+      <div class="step"><button type="button" data-hole="-1" aria-label="Previous hole">&lsaquo;</button><div><b id="cHole"></b><span id="cName"></span></div><button type="button" data-hole="1" aria-label="Next hole">&rsaquo;</button></div>
+    </div></div>
+    <div class="in pad">
+      <div class="count"><span>Par</span><div class="pars" id="cPar"></div></div>
+      <div class="count"><span>Score</span><div><button type="button" data-k="s" data-d="-1" aria-label="Score down">&minus;</button><output id="cS"></output><button type="button" data-k="s" data-d="1" aria-label="Score up">+</button></div></div>
+      <div class="count"><span>Putts</span><div><button type="button" data-k="p" data-d="-1" aria-label="Putts down">&minus;</button><output id="cP"></output><button type="button" data-k="p" data-d="1" aria-label="Putts up">+</button></div></div>
+      <div class="count" id="fwRow"><span>Fairway</span><div class="pars" id="cF"><button type="button" data-f="1">Hit</button><button type="button" data-f="0">Missed</button></div></div>
+      <h2>Card</h2>
+      <div id="cardTable"></div>
+      <div class="two" style="margin-top:18px"><button class="btn fill" id="finish" type="button">Finish round</button><button class="btn" id="scrap" type="button">Delete round</button></div>
+      <p class="hint" id="finishMsg">Greens are worked out for you from your score and putts.</p>
+    </div>
+  </div>
+  <div id="roundOff">
+    <div class="green"><div class="in">
+      <p class="dir" id="startName" style="margin:6px 0 14px"></p>
+      <div class="two" style="margin:0" id="startBtns"></div>
+    </div></div>
+  </div>
+  <div class="in pad"><h2>Past rounds</h2><div id="past"></div></div>
+</section>
 </main>
 
 <nav>
   <button type="button" class="on" data-pg="pg-yardage" data-title="Yardage Book"><svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2ZM5 19a2 2 0 0 1 2-2h12M9 7h6M9 11h6"/></svg>Yardages</button>
   <button type="button" data-pg="pg-wind" data-title="Wind"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/></svg>Wind</button>
+  <button type="button" data-pg="pg-course" data-title="Course"><svg viewBox="0 0 24 24"><path d="M9 20V3l9 4-9 4M4 20c3-2 13-2 16 0"/></svg>Course</button>
+  <button type="button" data-pg="pg-card" data-title="Scorecard"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 14h16M12 8v13"/></svg>Scorecard</button>
 </nav>
 
 <script>
@@ -204,6 +327,7 @@ function renderRows() {
     const name = make('input', 'cell');
     name.value = c.name; name.placeholder = 'Club name'; name.setAttribute('aria-label', 'Club name');
     name.addEventListener('input', () => { c.name = name.value; save(); updateWind(); });
+    name.addEventListener('change', renderWedges);
 
     const boxes = order.map((un, k) => {
       const box = make('input', 'cell n' + (k ? '' : ' main'));
@@ -214,7 +338,7 @@ function renderRows() {
       box.addEventListener('input', () => {
         c.yds = box.value === '' ? null : Number(box.value) / PER[un];
         boxes[1 - k].value = shown(c.yds, order[1 - k]);
-        save(); updateWind();
+        save(); updateWind(); renderWedges();
       });
       return box;
     });
@@ -237,7 +361,40 @@ function renderRows() {
     });
     return tr;
   }));
+  renderWedges();
 }
+
+/* Wedge chart: half (c.half) and three-quarter (c.tq) carries, stored in metres on the club itself */
+const isWedge = c => c.w ?? /wedge|\b[pgaslu]w\b|^\s*[4-6]\d\s*(\u00b0|deg)?\s*$/i.test(c.name);
+function renderWedges() {
+  const un = data.settings.uD;
+  $('wedgeUnit').textContent = UNIT_NAMES[un].toLowerCase();
+  $('wedges').replaceChildren(...data.clubs.filter(isWedge).map(c => {
+    const tr = make('tr'), cell = (el, cls) => { const td = make('td', cls); td.append(el); tr.append(td); };
+    cell(c.name || 'Unnamed club');
+    for (const k of ['half', 'tq']) {
+      const box = make('input', 'cell n');
+      box.type = 'number'; box.inputMode = 'numeric'; box.placeholder = '\u2013';
+      box.setAttribute('aria-label', c.name + (k === 'half' ? ' half swing' : ' three-quarter swing'));
+      box.value = shown(c[k], un);
+      box.addEventListener('focus', () => box.select());
+      box.addEventListener('input', () => { c[k] = box.value === '' ? null : Number(box.value) / PER[un]; save(); updateWind(); });
+      cell(box, 'num');
+    }
+    const full = make('output'); full.textContent = shown(c.yds, un) || '\u2013'; cell(full, 'num');
+    const del = make('button', 'del');
+    del.type = 'button'; del.textContent = '\u00d7'; del.setAttribute('aria-label', 'Take ' + c.name + ' off the wedge chart');
+    del.addEventListener('click', () => { c.w = false; save(); renderWedges(); });
+    cell(del);
+    return tr;
+  }));
+  const rest = data.clubs.filter(c => !isWedge(c) && c.name);
+  $('addWedge').replaceChildren(new Option('Add a club to this chart', ''), ...rest.map(c => new Option(c.name, data.clubs.indexOf(c))));
+}
+$('addWedge').addEventListener('change', () => {
+  const c = data.clubs[$('addWedge').value];
+  if (c) { c.w = true; save(); renderWedges(); }
+});
 
 $('addRow').addEventListener('click', () => {
   data.clubs.push({ name: '', yds: null });
@@ -247,7 +404,7 @@ $('addRow').addEventListener('click', () => {
 $('notes').addEventListener('input', () => { data.notes = $('notes').value; save(); });
 
 $('exportBtn').addEventListener('click', async () => {
-  $('backup').value = JSON.stringify(data);
+  $('backup').value = JSON.stringify({ ...data, rounds, round, own: courses.filter(c => !c.osm) });
   $('backup').select();
   try { await navigator.clipboard.writeText($('backup').value); $('backupMsg').textContent = 'Copied. Paste it into your notes to keep it safe.'; }
   catch (e) { $('backupMsg').textContent = 'Copy the text above and keep it somewhere safe.'; }
@@ -256,7 +413,11 @@ $('importBtn').addEventListener('click', () => {
   try {
     const p = JSON.parse($('backup').value);
     if (!Array.isArray(p.clubs)) throw 0;
-    data = p; tidy(); save(); renderRows(); loadSettings(); updateWind();
+    const { rounds: r, round: now, own, ...rest } = p;
+    data = rest; tidy();
+    if (Array.isArray(r)) { rounds = r; round = now || null; }
+    if (Array.isArray(own)) courses = [...courses.filter(c => !own.some(o => o.id === c.id)), ...own];
+    save(); saveGolf(); renderRows(); loadSettings(); updateWind(); renderCourse(); renderCard();
     $('backupMsg').textContent = 'Backup restored.';
   } catch (e) { $('backupMsg').textContent = 'That is not a full backup. Paste all of the backup text and try again.'; }
 });
@@ -282,7 +443,7 @@ document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click'
   const d = parseFloat($('dist').value);
   if (!isNaN(d)) $('dist').value = Math.round(d / PER[from] * PER[to]);
   data.settings.uD = to;
-  save(); showUnits(); renderRows(); updateWind();
+  save(); showUnits(); renderRows(); updateWind(); renderCourse();
 }));
 $('uS').addEventListener('change', () => { data.settings.uS = $('uS').value; save(); showUnits(); updateWind(); });
 for (const k of ['kH', 'kT']) $(k).addEventListener('input', () => {
@@ -322,9 +483,13 @@ function updateWind() {
     return put({ club: 'Full ' + top.name, alt: 'Your longest club, ' + (play - top.n) + u + ' short.' });
   }
   const c = clubs[i], down = clubs[i - 1], pct = Math.round(play / c.n * 100);
+  // A saved half or three-quarter swing that lands within 3 of the number
+  const part = data.clubs.filter(isWedge).flatMap(w => [[w.half, 'Half '], [w.tq, '3/4 ']].filter(x => x[0] > 0)
+    .map(([m, t]) => ({ t: t + w.name, n: shown(m, s.uD) }))).sort((x, y) => Math.abs(x.n - play) - Math.abs(y.n - play))[0];
   put({
     club: (pct >= 100 ? 'Full ' : pct + '% ') + c.name,
     alt: 'Full is ' + c.n + u + '.' + (pct < 100 && down ? ' Or a full ' + down.name + ', ' + (play - down.n) + u + ' short.' : '')
+      + (part && pct < 100 && Math.abs(part.n - play) <= 3 ? ' Or your ' + part.t + ' (' + part.n + u + ').' : '')
   });
 }
 for (const k of ['dist', 'ws']) $(k).addEventListener('input', updateWind);
@@ -365,6 +530,435 @@ dial.addEventListener('keydown', e => {
   e.preventDefault(); turn = (windFrom() + step + 360) % 360; showDir();
 });
 
+/* ---------- Courses and rounds: saved data ---------- */
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+let courses = load('yardbook.courses', []), rounds = load('yardbook.rounds', []), round = load('yardbook.round', null);
+let hi = data.hole || 0;          // hole being looked at, shared by Course and Scorecard
+let me = null, watch = null, spot = null, view = null;
+
+function saveGolf() {
+  try {
+    localStorage.setItem('yardbook.round', JSON.stringify(round));
+    localStorage.setItem('yardbook.rounds', JSON.stringify(rounds));
+    localStorage.setItem('yardbook.courses', JSON.stringify(courses));
+    return true;
+  } catch (e) { return false; }
+}
+const course = () => courses.find(c => c.id === data.course);
+const parOf = h => h.par || 4;
+
+// Buttons that delete ask for a second tap
+function twoTap(b, word, fn) {
+  const was = b.textContent;
+  b.addEventListener('click', () => {
+    if (b.classList.contains('sure')) { b.classList.remove('sure'); b.textContent = was; return fn(); }
+    b.classList.add('sure'); b.textContent = word;
+    setTimeout(() => { b.classList.remove('sure'); b.textContent = was; }, 3000);
+  });
+}
+
+/* ---------- Geometry. Points are [lat, lon]; flat() gives metres east and north of an origin ---------- */
+const M = 111195, RAD = Math.PI / 180;
+const flat = (p, o) => [(p[1] - o[1]) * M * Math.cos(o[0] * RAD), (p[0] - o[0]) * M];
+const dist = (a, b) => Math.hypot(...flat(a, b));
+const inside = (p, rings) => {
+  let odd = false;
+  for (const r of rings) for (let i = 1; i < r.length; i++) {
+    const a = r[i - 1], b = r[i];
+    if ((a[0] > p[0]) !== (b[0] > p[0]) && p[1] < (b[1] - a[1]) * (p[0] - a[0]) / (b[0] - a[0]) + a[1]) odd = !odd;
+  }
+  return odd;
+};
+function centre(ring) {
+  const q = ring.map(p => flat(p, ring[0])); let A = 0, x = 0, y = 0;
+  for (let i = 1; i < q.length; i++) {
+    const k = q[i - 1][0] * q[i][1] - q[i][0] * q[i - 1][1];
+    A += k; x += (q[i - 1][0] + q[i][0]) * k; y += (q[i - 1][1] + q[i][1]) * k;
+  }
+  if (!A) return ring[0];
+  return [ring[0][0] + y / (3 * A) / M, ring[0][1] + x / (3 * A) / M / Math.cos(ring[0][0] * RAD)];
+}
+// Distances at which the line from a point through the middle crosses the edge of the green
+function edges(from, mid, ring) {
+  const d = flat(mid, from), L = Math.hypot(...d), q = ring.map(p => flat(p, from)), out = [];
+  if (L < 1) return [];
+  const ux = d[0] / L, uy = d[1] / L;
+  for (let i = 1; i < q.length; i++) {
+    const s1 = q[i - 1][0] * uy - q[i - 1][1] * ux, s2 = q[i][0] * uy - q[i][1] * ux;
+    if ((s1 > 0) === (s2 > 0)) continue;
+    const t = s1 / (s1 - s2), a = [0, 1].map(k => q[i - 1][k] + t * (q[i][k] - q[i - 1][k])), along = a[0] * ux + a[1] * uy;
+    if (along > 0) out.push(along);
+  }
+  return out.sort((a, b) => a - b);
+}
+
+/* ---------- OpenStreetMap ---------- */
+const OSM = 'https://overpass.private.coffee/api/interpreter';   // free service that allows use in any project
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function askOsm(q, say) {
+  if (navigator.onLine === false) throw Error('You need internet to download a course.');
+  for (let i = 1; i <= 6; i++) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 50000);
+    try {
+      const r = await fetch(OSM, { method: 'POST', body: new URLSearchParams({ data: '[out:json][timeout:45];' + q }), signal: stop.signal });
+      if (r.ok) { const j = await r.json(); if (!/error/i.test(j.remark || '')) return j.elements; }
+    } catch (e) {} finally { clearTimeout(t); }
+    if (i < 6) { say('The free map service is busy. Trying again (' + i + ' of 5). Keep this open.'); await wait(8000); }
+  }
+  throw Error('The map service is too busy right now. Try again in a few minutes.');
+}
+
+const pts = g => g.filter(Boolean).map(p => [+p.lat.toFixed(6), +p.lon.toFixed(6)]);
+function ringsOf(el) {
+  if (el.geometry) return [pts(el.geometry)];
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const left = (el.members || []).filter(m => m.geometry).map(m => pts(m.geometry)).filter(r => r.length > 1), out = [];
+  while (left.length) {                      // join the pieces of an outline end to end
+    let r = left.shift();
+    for (let k = 0; !same(r[0], r.at(-1)) && k < left.length; k++) {
+      const n = left[k], end = r.at(-1);
+      if (same(n[0], end)) r = r.concat(n.slice(1)); else if (same(n.at(-1), end)) r = r.concat(n.slice(0, -1).reverse()); else continue;
+      left.splice(k, 1); k = -1;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+const KINDS = { fairway: 1, tee: 1, green: 1, bunker: 1, water_hazard: 'water', lateral_water_hazard: 'water' };
+// Turns the map data for one facility into one or more courses (a club can have two)
+function readCourse(els, pickd) {
+  const self = els.find(e => e.type === pickd.type && e.id === pickd.osmId), edge = self ? ringsOf(self) : [];
+  const shapes = [], holes = [];
+  for (const e of els) {
+    if (e === self) continue;
+    const t = e.tags || {};
+    if (t.golf === 'hole') {
+      if (e.type !== 'way' || !e.geometry) continue;
+      const line = pts(e.geometry), m = line[line.length >> 1];
+      if (line.length < 2 || (edge.length && !inside(m, edge) && !inside(line[0], edge))) continue;
+      holes.push({ n: parseInt(t.ref) || parseInt((t.name || '').match(/\d+/)?.[0]) || 0, par: parseInt(t.par) || null, set: t['golf:course:name'] || '', line });
+      continue;
+    }
+    const k = t.golf ? (KINDS[t.golf] === 1 ? t.golf : KINDS[t.golf]) : t.natural === 'water' ? 'water' : 'trees';
+    const r = ringsOf(e).filter(x => x.length > 2);
+    if (k && r.length && r.reduce((n, x) => n + x.length, 0) < 1500) shapes.push({ k, r });
+  }
+  const greens = shapes.filter(s => s.k === 'green').map(s => ({ r: s.r[0], c: centre(s.r[0]) }));
+  const greenAt = p => greens.find(g => inside(p, [g.r])) || greens.map(g => [dist(g.c, p), g]).filter(x => x[0] < 45).sort((a, b) => a[0] - b[0])[0]?.[1];
+  for (const h of holes) {
+    if (greenAt(h.line[0]) && !greenAt(h.line.at(-1))) h.line.reverse();
+    h.green = greenAt(h.line.at(-1))?.r || null;
+  }
+  // Split into separate 18s (or 9s): by name where mapped, otherwise by walking from each green to the nearest next tee
+  const sets = [];
+  for (const name of new Set(holes.map(h => h.set))) {
+    let pool = holes.filter(h => h.set === name && h.n);
+    while (pool.length) {
+      const low = Math.min(...pool.map(h => h.n)), run = [pool.find(h => h.n === low)];
+      for (let n = low + 1; n <= 36; n++) {
+        const at = run.at(-1).line.at(-1), next = pool.filter(h => h.n === n).sort((a, b) => dist(a.line[0], at) - dist(b.line[0], at))[0];
+        if (next) run.push(next);
+      }
+      sets.push({ name, run }); pool = pool.filter(h => !run.includes(h));
+    }
+  }
+  const loose = holes.filter(h => !h.n);
+  if (loose.length && sets.length < 2) {     // unnumbered holes fill the gaps
+    if (!sets.length) sets.push({ name: '', run: [] });
+    const run = sets[0].run, used = new Set(run.map(h => h.n)); let n = 1;
+    for (const h of loose) { while (used.has(n)) n++; h.n = n; used.add(n); run.push(h); }
+  }
+  const mapped = holes.length;
+  if (!sets.length) sets.push({ name: '', run: [] });
+  return sets.map(({ name, run }, i) => {
+    const top = Math.max(0, ...run.map(h => h.n)), count = top === 0 || (top > 9 && top < 18) ? 18 : Math.max(9, top);
+    return {
+      id: 'osm' + pickd.type + pickd.osmId + (i ? '-' + i : ''), osm: true, mapped: mapped ? run.length : 0,
+      name: pickd.name + (sets.length > 1 ? ', ' + (name || 'course ' + (i + 1)) : ''),
+      holes: Array.from({ length: count }, (_, k) => { const h = run.find(x => x.n === k + 1); return { par: h?.par || null, line: h?.line || null, green: h?.green || null, mark: null }; }),
+      shapes: mapped ? shapes : []
+    };
+  });
+}
+
+/* ---------- Finding a course ---------- */
+const say = t => { $('findMsg').textContent = t; };
+let busy = false;
+async function find(q, near) {
+  if (busy) return; busy = true;
+  $('found').replaceChildren(); say('Searching...');
+  try {
+    const els = await askOsm(q + 'out tags bb 60;', say);
+    const list = els.filter(e => e.bounds && e.tags?.name).map(e => {
+      const b = e.bounds;
+      return { type: e.type, osmId: e.id, name: e.tags.name, b, c: [(b.minlat + b.maxlat) / 2, (b.minlon + b.maxlon) / 2], where: e.tags['addr:suburb'] || e.tags['addr:city'] || '' };
+    });
+    const from = near || me?.p;
+    if (from) for (const c of list) c.d = dist(c.c, from);
+    list.sort((a, b) => from ? a.d - b.d : a.name.localeCompare(b.name));
+    say(list.length ? 'Tap a course to download it.' : 'No courses found. Check the spelling, or set the course up yourself below.');
+    $('found').replaceChildren(...list.map(c => row(c.name, [c.where, c.d != null ? (c.d / 1000).toFixed(c.d < 1e4 ? 1 : 0) + ' km away' : ''].filter(Boolean).join(', '), () => download(c))));
+  } catch (e) { say(e.message); }
+  busy = false;
+}
+function row(name, sub, fn) {
+  const li = make('li'), b = make('button', 'pick');
+  b.type = 'button'; b.textContent = name;
+  if (sub) { const s = make('small'); s.textContent = sub; b.append(s); }
+  b.addEventListener('click', fn); li.append(b);
+  return li;
+}
+async function download(c) {
+  if (busy) return; busy = true;
+  say('Downloading ' + c.name + '...'); scrollTo(0, 0);
+  try {
+    const box = '(' + [c.b.minlat - 0.0005, c.b.minlon - 0.0005, c.b.maxlat + 0.0005, c.b.maxlon + 0.0005].join() + ')';
+    const g = '[golf~"^(hole|green|fairway|tee|bunker|water_hazard|lateral_water_hazard)$"]';
+    const els = await askOsm(`${c.type}(${c.osmId});out geom;(wr${g}${box};wr[natural=water]${box};way[natural=wood]${box};way[landuse=forest]${box};);out geom;`, say);
+    const got = readCourse(els, c).map(n => {          // keep pars and greens already saved on this phone
+      const old = courses.find(o => o.id === n.id);
+      if (old) n.holes.forEach((h, i) => { h.par = old.holes[i]?.par || h.par; h.mark = old.holes[i]?.mark || null; });
+      return n;
+    });
+    const before = courses;
+    courses = [...courses.filter(o => !got.some(n => n.id === o.id)), ...got];
+    if (!saveGolf()) { courses = before; saveGolf(); throw Error('This phone is out of space for course maps. Delete one you no longer play, then try again.'); }
+    $('found').replaceChildren();
+    const n = got.reduce((a, x) => a + x.mapped, 0);
+    if (got.length > 1) { say(c.name + ' has more than one course. Pick one below.'); renderCourse(); }
+    else { say(''); open18(got[0].id); if (!n) $('dSrc').textContent = 'This course is not mapped hole by hole yet. Save each green as you play.'; }
+  } catch (e) { say(e.message); }
+  busy = false;
+}
+function open18(id) { data.course = id; hi = 0; spot = null; save(); renderCourse(); scrollTo(0, 0); }
+
+$('findForm').addEventListener('submit', e => {
+  e.preventDefault(); $('findName').blur();
+  const words = $('findName').value.normalize('NFC').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  if (!words.length) return say('Type part of the course name first.');
+  find('wr[leisure=golf_course]' + words.map(w => `[name~"${w}",i]`).join('') + '(-48,112,-9,179);');
+});
+const gpsError = e => e.code === 1 ? 'Location is blocked. On iPhone, go to Settings, Privacy & Security, Location Services, Safari Websites, and choose While Using the App.' : 'Could not get your location. Try again outside.';
+$('findNear').addEventListener('click', () => {
+  if (!navigator.geolocation) return say('This browser has no location.');
+  say('Getting your location...');
+  navigator.geolocation.getCurrentPosition(p => {
+    const at = [p.coords.latitude, p.coords.longitude];
+    find(`wr[leisure=golf_course][name](around:30000,${at.map(x => x.toFixed(3)).join()});`, at);
+  }, e => say(gpsError(e)), { timeout: 20000, maximumAge: 60000 });
+});
+for (const n of [18, 9]) $('own' + n).addEventListener('click', () => {
+  const name = $('ownName').value.trim();
+  if (!name) { $('ownName').focus(); return; }
+  const c = { id: 'own' + Date.now(), name, holes: Array.from({ length: n }, () => ({ par: null, line: null, green: null, mark: null })), shapes: [], mapped: 0 };
+  courses.push(c); saveGolf(); $('ownName').value = ''; open18(c.id);
+});
+$('changeCourse').addEventListener('click', () => { data.course = null; spot = null; save(); stopGps(); renderCourse(); scrollTo(0, 0); });
+
+/* ---------- Hole view ---------- */
+function measure() {
+  const c = course(), h = c?.holes[hi]; if (!h) return null;
+  const mid = h.mark || (h.green ? centre(h.green) : h.line?.at(-1)) || null;
+  const ring = h.green && (!h.mark || inside(h.mark, [h.green])) ? h.green : null;
+  const tee = h.line?.[0] || null;
+  const near = me && mid && dist(me.p, mid) < 1500;
+  const from = near ? me.p : tee;
+  const r = { c, h, mid, ring, tee, from, gps: near, far: me && !near && mid };
+  if (from && mid) {
+    r.m = dist(from, mid);
+    if (ring && !inside(from, [ring])) { const e = edges(from, mid, ring); if (e.length > 1) { r.f = e[0]; r.b = e.at(-1); } }
+    if (spot) { r.s = dist(from, spot); r.left = dist(spot, mid); }
+  }
+  return r;
+}
+function renderCourse() {
+  const c = course();
+  $('pick').hidden = !!c; $('holeView').hidden = !c;
+  if (!c) {
+    $('savedHead').hidden = !courses.length;
+    $('saved').replaceChildren(...courses.map(o => {
+      const li = row(o.name, o.holes.length + ' holes, ' + (o.mapped ? (o.mapped < o.holes.length ? o.mapped + ' mapped' : 'mapped') : 'set up by you'), () => open18(o.id));
+      const del = make('button', 'del'); del.type = 'button'; del.textContent = '\u00d7'; del.setAttribute('aria-label', 'Delete ' + o.name);
+      twoTap(del, 'Delete', () => { courses = courses.filter(x => x !== o); saveGolf(); renderCourse(); });
+      li.append(del); return li;
+    }));
+    return;
+  }
+  hi = Math.min(hi, c.holes.length - 1);
+  const r = measure(), { h } = r, un = data.settings.uD, u = ' ' + un, num = x => x == null ? '\u2013' : shown(x, un);
+  $('holeName').textContent = 'Hole ' + (hi + 1);
+  $('holeInfo').textContent = 'Par ' + parOf(h) + (h.line ? ', ' + shown(h.line.slice(1).reduce((a, p, i) => a + dist(p, h.line[i]), 0), un) + u : '') + ' \u00b7 ' + c.name;
+  $('dFront').textContent = num(r.f); $('dMid').textContent = num(r.m); $('dBack').textContent = num(r.b);
+  const spotTxt = r.s != null ? 'Spot is ' + num(r.s) + u + ' away and leaves ' + num(r.left) + u + '. ' : '';
+  $('dSrc').textContent = spotTxt + (r.gps ? 'From where you are, give or take ' + num(Math.max(1, me.acc)) + u + '.'
+    : !r.mid ? 'No green saved for this hole yet. Open "Fix this hole" below.'
+    : r.far ? 'You are not near this hole, so this is from the tee.'
+    : watch != null ? 'Finding you...' : r.tee ? 'From the tee. Start GPS for distances from where you are.' : 'Start GPS to see your distance.');
+  $('gps').textContent = watch != null ? 'Stop GPS' : 'Start GPS';
+  const use = r.s ?? r.m;
+  $('toWind').disabled = use == null; $('toWind').style.opacity = use == null ? 0.45 : 1;
+  $('toWind').textContent = use == null ? 'Use in Wind' : 'Use ' + num(use) + u + ' in Wind';
+  $('clearSpot').hidden = !spot; $('unmark').hidden = !h.mark; $('mapCredit').hidden = !c.osm;
+  parButtons($('holePar'), parOf(h), v => { h.par = v; if (round?.id === c.id && round.h[hi]) round.h[hi].par = v; saveGolf(); renderCourse(); });
+  drawMap(r);
+}
+function parButtons(box, now, fn) {
+  box.replaceChildren(...[3, 4, 5].map(v => {
+    const b = make('button', v === now ? 'on' : ''); b.type = 'button'; b.textContent = v; b.setAttribute('aria-pressed', v === now);
+    b.addEventListener('click', () => fn(v)); return b;
+  }));
+}
+
+// Draws the hole like a yardage book: tee at the bottom, green at the top
+function drawMap(r) {
+  const { h, c, mid } = r, svg = $('map');
+  svg.style.display = h.line ? '' : 'none'; $('noMap').hidden = !!h.line; view = null;
+  if (!h.line) { $('noMap').textContent = h.mark ? 'Green saved. Distances show here once GPS is on.' : 'No map for this hole. Save the green once and you get GPS distances every time.'; return; }
+  const o = h.line[0], end = flat(mid, o), L = Math.hypot(...end) || 1, cs = end[1] / L, sn = end[0] / L;
+  const turnPt = p => { const [x, y] = flat(p, o); return [x * cs - y * sn, -(x * sn + y * cs)]; };   // metres, up the page is towards the green
+  const key = [...h.line, ...(h.green || []), mid].map(turnPt), xs = key.map(p => p[0]), ys = key.map(p => p[1]);
+  const W = Math.max(320, svg.clientWidth || 390), H = Math.max(240, svg.clientHeight || 340);
+  const x0 = Math.min(...xs) - 30, x1 = Math.max(...xs) + 30, y0 = Math.min(...ys) - 22, y1 = Math.max(...ys) + 18;
+  const k = Math.min(W / (x1 - x0), H / (y1 - y0)), dx = W / 2 - k * (x0 + x1) / 2, dy = H / 2 - k * (y0 + y1) / 2;
+  const at = p => { const q = turnPt(p); return [q[0] * k + dx, q[1] * k + dy]; }, f = n => n.toFixed(1);
+  view = { back: (X, Y) => { const a = (X - dx) / k, b = -(Y - dy) / k, x = a * cs + b * sn, y = -a * sn + b * cs; return [o[0] + y / M, o[1] + x / M / Math.cos(o[0] * RAD)]; } };
+  const path = (rings, z) => rings.map(q => 'M' + q.map(p => at(p).map(f).join(' ')).join('L') + z).join('');
+  const fill = { trees: '#153a2a', fairway: '#4a9159', tee: '#7ab873', water: '#5b9cc2', bunker: '#ecdcae', green: '#9bd893' };
+  const near = s => s.r.some(q => q.some(p => { const [x, y] = at(p); return x > -200 && x < W + 200 && y > -200 && y < H + 200; }));
+  let out = '';
+  for (const kind in fill) for (const s of c.shapes) if (s.k === kind && near(s))
+    out += `<path d="${path(s.r, 'Z')}" fill="${fill[kind]}" fill-rule="evenodd"/>`;
+  out += `<path d="${path([h.line], '')}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  const un = data.settings.uD, label = (p, t) => { const [x, y] = at(p), r = x > W - 80; return `<text x="${f(x + (r ? -13 : 13))}" y="${f(y + 5)}" text-anchor="${r ? 'end' : 'start'}">${t}</text>`; };
+  const g = at(mid);
+  out += `<path d="M${f(g[0])} ${f(g[1])}v-22" stroke="#fff" stroke-width="2"/><path d="M${f(g[0])} ${f(g[1] - 22)}l13 5-13 5Z" fill="#8a1f31" stroke="#fff"/><circle cx="${f(g[0])}" cy="${f(g[1])}" r="2.500" fill="#fff"/>`;
+  if (spot && r.from) {
+    const a = at(r.from), s = at(spot);
+    out += `<path d="M${a.map(f).join(' ')}L${s.map(f).join(' ')}L${g.map(f).join(' ')}" fill="none" stroke="#ecd596" stroke-width="2"/><circle cx="${f(s[0])}" cy="${f(s[1])}" r="8" fill="none" stroke="#ecd596" stroke-width="3"/>` + label(spot, shown(r.s, un) + ' ' + un);
+  }
+  if (r.gps) { const a = at(me.p); out += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="8" fill="#2f7df0" stroke="#fff" stroke-width="3"/>`; }
+  else { const a = at(o); out += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="5" fill="#fff"/>`; }
+  if (!spot) out += `<text x="12" y="${H - 12}" style="font-weight:500">Tap to measure a spot</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = out;
+}
+$('map').addEventListener('click', e => {
+  if (!view) return;
+  const b = $('map').getBoundingClientRect(), v = $('map').viewBox.baseVal;
+  spot = view.back((e.clientX - b.left) * v.width / b.width, (e.clientY - b.top) * v.height / b.height);
+  renderCourse();
+});
+$('clearSpot').addEventListener('click', () => { spot = null; renderCourse(); });
+$('toWind').addEventListener('click', () => {
+  const r = measure(), v = r?.s ?? r?.m; if (v == null) return;
+  $('dist').value = shown(v, data.settings.uD); go('pg-wind'); updateWind();
+});
+
+function stopGps() { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; me = null; }
+$('gps').addEventListener('click', () => {
+  if (watch != null) { stopGps(); return renderCourse(); }
+  if (!navigator.geolocation) { $('dSrc').textContent = 'This browser has no location.'; return; }
+  watch = navigator.geolocation.watchPosition(p => {
+    me = { p: [p.coords.latitude, p.coords.longitude], acc: p.coords.accuracy };
+    if ($('pg-course').classList.contains('active')) renderCourse();
+  }, e => {
+    if (e.code !== 1) return;
+    stopGps(); renderCourse(); $('dSrc').textContent = gpsError(e);
+  }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 });
+  renderCourse();
+});
+$('markGreen').addEventListener('click', () => {
+  if (!me) { $('dSrc').textContent = 'Start GPS first, then save the green.'; $('dSrc').scrollIntoView({ block: 'center' }); return; }
+  if (me.acc > 20) { $('dSrc').textContent = 'GPS is only good to ' + Math.round(me.acc) + ' m. Wait a few seconds and try again.'; $('dSrc').scrollIntoView({ block: 'center' }); return; }
+  course().holes[hi].mark = me.p.map(x => +x.toFixed(6)); saveGolf(); renderCourse();
+  $('dSrc').textContent = 'Green saved for hole ' + (hi + 1) + '.'; $('dSrc').scrollIntoView({ block: 'center' });
+});
+$('unmark').addEventListener('click', () => { course().holes[hi].mark = null; saveGolf(); renderCourse(); });
+
+/* ---------- Scorecard ---------- */
+document.querySelectorAll('[data-hole]').forEach(b => b.addEventListener('click', () => {
+  const onCard = $('pg-card').classList.contains('active'), n = onCard ? round.h.length : course().holes.length;
+  hi = (hi + +b.dataset.hole + n) % n; spot = null; data.hole = hi; save();
+  onCard ? renderCard() : renderCourse();
+}));
+const rel = d => d === 0 ? 'Even' : d > 0 ? '+' + d : '\u2212' + -d;
+function tally(hs) {
+  const d = hs.filter(h => h.s), sum = k => d.reduce((a, h) => a + (h[k] || 0), 0), t = { n: d.length, s: sum('s'), p: sum('p'), par: sum('par') };
+  const fw = d.filter(h => h.par > 3 && h.f != null), gr = d.filter(h => h.p != null);
+  return { ...t, rel: t.s - t.par, fw: fw.filter(h => h.f).length, fwOf: fw.length, gr: gr.filter(isGir).length, grOf: gr.length };
+}
+const isGir = h => h.s - h.p <= h.par - 2;
+
+function startRound(n) {
+  const c = course();
+  round = { id: c?.id || null, name: c?.name || 'Round', at: Date.now(), h: (c ? c.holes : Array.from({ length: n }, () => ({}))).map(h => ({ par: parOf(h), s: null, p: null, f: null })) };
+  hi = 0; data.hole = 0; save(); saveGolf(); renderCard();
+}
+function cardTable(hs, now) {
+  const t = make('table', 'card');
+  t.innerHTML = '<thead><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>Fairway</th><th>Green</th></tr></thead>';
+  const b = make('tbody'), line = (cells, cls) => { const tr = make('tr', cls); cells.forEach(x => { const td = make('td'); td.append(x); tr.append(td); }); b.append(tr); return tr; };
+  const yes = v => v == null ? '' : v ? '\u2713' : '\u2013';
+  const sum = (name, part) => { const s = tally(part); line([name, part.reduce((a, h) => a + h.par, 0), s.n ? s.s : '', s.n ? s.p : '', s.fwOf ? s.fw + '/' + s.fwOf : '', s.grOf ? s.gr + '/' + s.grOf : ''], 'sum'); };
+  hs.forEach((h, i) => {
+    const s = make('i', h.s ? h.s < h.par ? 'un' : h.s > h.par ? 'ov' : '' : ''); s.textContent = h.s || '';
+    const tr = line([i + 1, h.par, s, h.p ?? '', h.par > 3 ? yes(h.f) : '', h.s && h.p != null ? yes(isGir(h)) : ''], i === now ? 'now' : '');
+    if (now != null) tr.addEventListener('click', () => { hi = i; data.hole = i; save(); renderCard(); scrollTo(0, 0); });
+    if (hs.length > 9 && i === 8) sum('Out', hs.slice(0, 9));
+    if (hs.length > 9 && i === hs.length - 1) sum('In', hs.slice(9));
+  });
+  sum('Total', hs); t.append(b);
+  return t;
+}
+function renderCard() {
+  $('roundOn').hidden = !round; $('roundOff').hidden = !!round;
+  if (round) {
+    hi = Math.min(hi, round.h.length - 1);
+    const h = round.h[hi], t = tally(round.h);
+    $('rTotal').textContent = t.n ? rel(t.rel) : 'Even';
+    $('rInfo').textContent = t.n ? t.s + ' shots, ' + t.p + ' putts, through ' + t.n : 'Nothing scored yet';
+    $('cHole').textContent = 'Hole ' + (hi + 1); $('cName').textContent = round.name;
+    parButtons($('cPar'), h.par, v => {
+      h.par = v; if (v === 3) h.f = null;
+      const c = courses.find(x => x.id === round.id); if (c?.holes[hi]) c.holes[hi].par = v;
+      saveGolf(); renderCard();
+    });
+    $('cS').textContent = h.s ?? '\u2013'; $('cP').textContent = h.p ?? '\u2013';
+    $('fwRow').hidden = h.par === 3;
+    document.querySelectorAll('#cF button').forEach(b => { const on = h.f === +b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('cardTable').replaceChildren(cardTable(round.h, hi));
+  } else {
+    const c = course(); $('startName').textContent = c ? c.name : 'Start a round';
+    const btn = (t, n, cls) => { const b = make('button', cls); b.type = 'button'; b.style.flex = 1; b.textContent = t; b.addEventListener('click', () => startRound(n)); return b; };
+    $('startBtns').replaceChildren(...(c ? [btn('Start a round', 0, 'gold')] : [btn('18 holes', 18, 'gold'), btn('9 holes', 9, 'line')]));
+  }
+  $('past').replaceChildren(...(rounds.length ? rounds.map(r => {
+    const t = tally(r.h), d = make('details'), s = make('summary'), w = make('div');
+    d.style.margin = '0'; d.style.borderTop = '0';
+    w.style.padding = '10px 0'; w.textContent = t.s + ' (' + rel(t.rel) + ')' + (t.n < r.h.length ? ', ' + t.n + ' holes' : '') + ' \u00b7 ' + r.name;
+    const sm = make('small'); sm.style.cssText = 'display:block;font-weight:400;font-size:14px;color:var(--soft)';
+    sm.textContent = [new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }), t.p + ' putts', t.fwOf ? t.fw + '/' + t.fwOf + ' fairways' : '', t.grOf ? t.gr + '/' + t.grOf + ' greens' : ''].filter(Boolean).join(', ');
+    w.append(sm); s.append(w);
+    const del = make('button', 'btn'); del.type = 'button'; del.textContent = 'Delete this round'; del.style.margin = '12px 0';
+    twoTap(del, 'Tap again to delete', () => { rounds = rounds.filter(x => x !== r); saveGolf(); renderCard(); });
+    d.append(s, cardTable(r.h), del); return d;
+  }) : [Object.assign(make('p', 'hint'), { textContent: 'Finished rounds show here.' })]));
+}
+document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+  const h = round.h[hi], k = b.dataset.k, d = +b.dataset.d;
+  if (h[k] == null) h[k] = k === 's' ? h.par : 2;         // first tap sets par, or two putts
+  else { h[k] += d; if (h[k] < (k === 's' ? 1 : 0)) h[k] = null; }
+  saveGolf(); renderCard();
+}));
+document.querySelectorAll('#cF button').forEach(b => b.addEventListener('click', () => {
+  const h = round.h[hi], v = +b.dataset.f; h.f = h.f === v ? null : v; saveGolf(); renderCard();
+}));
+$('finish').addEventListener('click', () => {
+  if (!round.h.some(h => h.s)) { $('finishMsg').textContent = 'Enter at least one score first.'; return; }
+  rounds.unshift(round); round = null; hi = 0; data.hole = 0; save(); saveGolf(); renderCard(); scrollTo(0, 0);
+});
+twoTap($('scrap'), 'Tap again', () => { round = null; saveGolf(); renderCard(); scrollTo(0, 0); });
+
 /* ---------- Pages ---------- */
 function go(id) {
   document.querySelectorAll('nav button').forEach(b => {
@@ -372,11 +966,13 @@ function go(id) {
     b.classList.toggle('on', on); if (on) $('title').textContent = b.dataset.title;
   });
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+  if (id === 'pg-course') renderCourse();
+  if (id === 'pg-card') renderCard();
   scrollTo(0, 0);
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.pg)));
 
-renderRows(); loadSettings(); showDir(); save();
+renderRows(); loadSettings(); showDir(); renderCourse(); renderCard(); save();
 
 /* Keeps the shot on screen when a new version of the page loads */
 const hot = window.claude?.hot;
