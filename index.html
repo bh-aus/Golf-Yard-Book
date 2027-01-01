@@ -113,6 +113,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 .field{margin:14px 0}
 
 /* Scorecard */
+.many{display:grid;grid-template-columns:1fr 1fr}.many button{padding:0 8px}
 .total{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #3c5a4d;padding-bottom:10px;margin-bottom:12px}
 .total b{font:400 44px/1 var(--serif)}.total span{font-size:14px;color:#cfdad3;text-align:right}
 .count{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule)}
@@ -540,6 +541,7 @@ dial.addEventListener('keydown', e => {
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 let courses = load('yardbook.courses', []), rounds = load('yardbook.rounds', []), round = load('yardbook.round', null);
 let hi = data.hole || 0;          // hole being looked at, shared by Course and Scorecard
+let ri = round?.pos || 0;         // place on the scorecard; each scored hole keeps its course hole in h.i
 let me = null, watch = null, spot = null, view = null;
 
 function saveGolf() {
@@ -552,6 +554,11 @@ function saveGolf() {
 }
 const course = () => courses.find(c => c.id === data.course);
 const parOf = h => h.par || 4;
+const holeNo = (h, k) => h.i ?? k;
+function cardTo(k) {                // move the card, and the map with it
+  ri = round.pos = k; if (round.id && round.id === data.course) { hi = holeNo(round.h[k], k); spot = null; data.hole = hi; save(); }
+  saveGolf(); renderCard();
+}
 
 // Buttons that delete ask for a second tap
 function twoTap(b, word, fn) {
@@ -854,7 +861,7 @@ function renderCourse() {
   $('toWind').disabled = use == null; $('toWind').style.opacity = use == null ? 0.45 : 1;
   $('toWind').textContent = use == null ? 'Use in Wind' : 'Use ' + num(use) + u + ' in Wind';
   $('clearSpot').hidden = !spot; $('unmark').hidden = !h.mark; $('mapCredit').hidden = !c.osm;
-  parButtons($('holePar'), parOf(h), v => { h.par = v; if (round?.id === c.id && round.h[hi]) round.h[hi].par = v; saveGolf(); renderCourse(); });
+  parButtons($('holePar'), parOf(h), v => { h.par = v; if (round?.id === c.id) round.h.forEach((x, k) => { if (holeNo(x, k) === hi) x.par = v; }); saveGolf(); renderCourse(); });
   drawMap(r);
 }
 function parButtons(box, now, fn) {
@@ -932,8 +939,10 @@ $('unmark').addEventListener('click', () => { course().holes[hi].mark = null; sa
 /* ---------- Scorecard ---------- */
 document.querySelectorAll('[data-hole]').forEach(b => b.addEventListener('click', () => {
   const onCard = $('pg-card').classList.contains('active'), n = onCard ? round.h.length : course().holes.length;
+  if (onCard) return cardTo((ri + +b.dataset.hole + n) % n);
   hi = (hi + +b.dataset.hole + n) % n; spot = null; data.hole = hi; save();
-  onCard ? renderCard() : renderCourse();
+  if (round?.id === data.course) { const k = round.h.findIndex((h, k) => holeNo(h, k) === hi); if (k >= 0) { ri = round.pos = k; saveGolf(); } }
+  renderCourse();
 }));
 const rel = d => d === 0 ? 'Even' : d > 0 ? '+' + d : '\u2212' + -d;
 function tally(hs) {
@@ -943,10 +952,11 @@ function tally(hs) {
 }
 const isGir = h => h.s - h.p <= h.par - 2;
 
-function startRound(n) {
+function startRound(n, parts) {
   const c = course();
-  round = { id: c?.id || null, name: c?.name || 'Round', at: Date.now(), h: (c ? c.holes : Array.from({ length: n }, () => ({}))).map(h => ({ par: parOf(h), s: null, p: null, f: null })) };
-  hi = 0; data.hole = 0; save(); saveGolf(); renderCard();
+  round = { id: c?.id || null, name: c?.name || 'Round', at: Date.now(), h: (c ? c.holes : Array.from({ length: n }, () => ({}))).map((h, i) => ({ i, par: parOf(h), s: null, p: null, f: null })) };
+  if (parts) round.h = parts.flatMap(([a, b]) => round.h.slice(a - 1, b));
+  cardTo(0);
 }
 function cardTable(hs, now) {
   const t = make('table', 'card');
@@ -956,8 +966,8 @@ function cardTable(hs, now) {
   const sum = (name, part) => { const s = tally(part); line([name, part.reduce((a, h) => a + h.par, 0), s.n ? s.s : '', s.n ? s.p : '', s.fwOf ? s.fw + '/' + s.fwOf : '', s.grOf ? s.gr + '/' + s.grOf : ''], 'sum'); };
   hs.forEach((h, i) => {
     const s = make('i', h.s ? h.s < h.par ? 'un' : h.s > h.par ? 'ov' : '' : ''); s.textContent = h.s || '';
-    const tr = line([i + 1, h.par, s, h.p ?? '', h.par > 3 ? yes(h.f) : '', h.s && h.p != null ? yes(isGir(h)) : ''], i === now ? 'now' : '');
-    if (now != null) tr.addEventListener('click', () => { hi = i; data.hole = i; save(); renderCard(); scrollTo(0, 0); });
+    const tr = line([holeNo(h, i) + 1, h.par, s, h.p ?? '', h.par > 3 ? yes(h.f) : '', h.s && h.p != null ? yes(isGir(h)) : ''], i === now ? 'now' : '');
+    if (now != null) tr.addEventListener('click', () => { cardTo(i); scrollTo(0, 0); });
     if (hs.length > 9 && i === 8) sum('Out', hs.slice(0, 9));
     if (hs.length > 9 && i === hs.length - 1) sum('In', hs.slice(9));
   });
@@ -967,24 +977,28 @@ function cardTable(hs, now) {
 function renderCard() {
   $('roundOn').hidden = !round; $('roundOff').hidden = !!round;
   if (round) {
-    hi = Math.min(hi, round.h.length - 1);
-    const h = round.h[hi], t = tally(round.h);
+    ri = Math.min(ri, round.h.length - 1);
+    const h = round.h[ri], t = tally(round.h);
     $('rTotal').textContent = t.n ? rel(t.rel) : 'Even';
     $('rInfo').textContent = t.n ? t.s + ' shots, ' + t.p + ' putts, through ' + t.n : 'Nothing scored yet';
-    $('cHole').textContent = 'Hole ' + (hi + 1); $('cName').textContent = round.name;
+    $('cHole').textContent = 'Hole ' + (holeNo(h, ri) + 1); $('cName').textContent = round.name;
     parButtons($('cPar'), h.par, v => {
       h.par = v; if (v === 3) h.f = null;
-      const c = courses.find(x => x.id === round.id); if (c?.holes[hi]) c.holes[hi].par = v;
+      const c = courses.find(x => x.id === round.id); if (c?.holes[holeNo(h, ri)]) c.holes[holeNo(h, ri)].par = v;
       saveGolf(); renderCard();
     });
     $('cS').textContent = h.s ?? '\u2013'; $('cP').textContent = h.p ?? '\u2013';
     $('fwRow').hidden = h.par === 3;
     document.querySelectorAll('#cF button').forEach(b => { const on = h.f === +b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    $('cardTable').replaceChildren(cardTable(round.h, hi));
+    $('cardTable').replaceChildren(cardTable(round.h, ri));
   } else {
     const c = course(); $('startName').textContent = c ? c.name : 'Start a round';
     const btn = (t, n, cls) => { const b = make('button', cls); b.type = 'button'; b.style.flex = 1; b.textContent = t; b.addEventListener('click', () => startRound(n)); return b; };
-    $('startBtns').replaceChildren(...(c ? [btn('Start a round', 0, 'gold')] : [btn('18 holes', 18, 'gold'), btn('9 holes', 9, 'line')]));
+    const N = c?.holes.length, pick = (t, parts, cls) => { const x = btn(t, 0, cls).cloneNode(true); x.addEventListener('click', () => startRound(0, parts)); return x; };
+    const span = (a, b) => a + '\u2013' + b, nines = []; for (let a = 1; a + 8 <= N; a += 9) nines.push([a, a + 8]);
+    const full = N === 27 ? [[[1, 18]], [[10, 27]], [[19, 27], [1, 9]]] : N === 36 ? [[[1, 18]], [[19, 36]]] : [];
+    $('startBtns').className = full.length ? 'two many' : 'two';
+    $('startBtns').replaceChildren(...(full.length ? [...full.map(x => pick('Holes ' + x.map(y => span(...y)).join(', '), x, 'gold')), ...nines.map(x => pick('Holes ' + span(...x), [x], 'line'))] : c ? [btn('Start a round', 0, 'gold')] : [btn('18 holes', 18, 'gold'), btn('9 holes', 9, 'line')]));
   }
   $('past').replaceChildren(...(rounds.length ? rounds.map(r => {
     const t = tally(r.h), d = make('details'), s = make('summary'), w = make('div');
@@ -999,19 +1013,19 @@ function renderCard() {
   }) : [Object.assign(make('p', 'hint'), { textContent: 'Finished rounds show here.' })]));
 }
 document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
-  const h = round.h[hi], k = b.dataset.k, d = +b.dataset.d;
+  const h = round.h[ri], k = b.dataset.k, d = +b.dataset.d;
   if (h[k] == null) h[k] = k === 's' ? h.par : 2;         // first tap sets par, or two putts
   else { h[k] += d; if (h[k] < (k === 's' ? 1 : 0)) h[k] = null; }
   saveGolf(); renderCard();
 }));
 document.querySelectorAll('#cF button').forEach(b => b.addEventListener('click', () => {
-  const h = round.h[hi], v = +b.dataset.f; h.f = h.f === v ? null : v; saveGolf(); renderCard();
+  const h = round.h[ri], v = +b.dataset.f; h.f = h.f === v ? null : v; saveGolf(); renderCard();
 }));
 $('finish').addEventListener('click', () => {
   if (!round.h.some(h => h.s)) { $('finishMsg').textContent = 'Enter at least one score first.'; return; }
-  rounds.unshift(round); round = null; hi = 0; data.hole = 0; save(); saveGolf(); renderCard(); scrollTo(0, 0);
+  rounds.unshift(round); round = null; ri = 0; saveGolf(); renderCard(); scrollTo(0, 0);
 });
-twoTap($('scrap'), 'Tap again', () => { round = null; saveGolf(); renderCard(); scrollTo(0, 0); });
+twoTap($('scrap'), 'Tap again', () => { round = null; ri = 0; saveGolf(); renderCard(); scrollTo(0, 0); });
 
 /* ---------- Pages ---------- */
 function go(id) {
