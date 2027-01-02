@@ -85,6 +85,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 .wedge output{display:block;text-align:right;font:400 22px var(--serif);color:var(--soft)}
 .wedge td:first-child{font:400 19px/1.15 var(--serif);padding-right:6px;overflow-wrap:anywhere}
 
+#rows tr{scroll-margin:70px 0 110px}#rows tr td{transition:background .8s}#rows tr.moved td{background:#f3ead0;transition:none}
 /* X-Golf and wind extras */
 .sim .num{width:58px}.sim td:first-child{font:400 19px/1.15 var(--serif);padding:7px 6px 7px 0;overflow-wrap:anywhere}
 .sim small{display:block;font:400 14px/1.3 var(--sans);color:var(--soft)}
@@ -139,7 +140,8 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
     <thead><tr><th>Club</th><th class="num" id="u1">Metres</th><th class="num" id="u2">Yards</th><th class="x"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <div class="two" style="margin-top:16px"><button class="btn" id="addRow" type="button">Add a club</button><button class="btn" id="sortRows" type="button">Sort by distance</button></div>
+  <button class="btn" id="addRow" type="button" style="margin-top:16px">Add a club</button>
+  <p class="hint">Clubs sort themselves by standard loft. Type names your way, such as 4H, 7W, 5 iron, PW or 56&deg;.</p>
 
   <h2>Wedge chart</h2>
   <table class="wedge">
@@ -298,13 +300,67 @@ const shown = (metres, un) => metres == null ? '' : Math.round(metres * PER[un])
 /* ---------- Yardages ---------- */
 const make = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
 
+/* Standard lofts in degrees, used only to put clubs in order. An actual loft in the name, such as 52 or 10.5 degrees, wins */
+const LOFTS = {
+  w: { 1: 10.5, 2: 13, 3: 15, 4: 16.5, 5: 18, 6: 19.8, 7: 21, 8: 22.5, 9: 24, 10: 25.5, 11: 27, 13: 30 },
+  h: { 1: 15.5, 2: 17.5, 3: 19.5, 4: 22.2, 5: 25, 6: 28, 7: 31, 8: 35, 9: 39 },
+  i: { 1: 16, 2: 18.2, 3: 20, 4: 23, 5: 26, 6: 29.5, 7: 33, 8: 37, 9: 41, 10: 45 }
+};
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+function loftOf(name) {
+  const t = name.toLowerCase().replace(/\b[a-z]+\b/g, w => WORDS.includes(w) ? WORDS.indexOf(w) : w).trim();
+  const said = t.match(/(\d{1,2}(?:\.\d+)?)\s*(?:[\u00b0\u00ba\u02da]|deg)/) || t.match(/(?:^|\D)((?:4\d|5\d|6\d|7[0-2])(?:\.\d+)?)(?!\d)/);
+  if (/putt/.test(t)) return 999;
+  if (said) return +said[1];
+  if (/mini\s*driver/.test(t)) return 12;
+  if (/driver|^dr?$/.test(t)) return 10.5;
+  const kind = w => /^(w|wd|wood|fw|fairway)$/.test(w) ? 'w' : /^(h|hy|hyb|hybrid|rescue)$/.test(w) ? 'h' : 'i';
+  const T = '(wood|wd|w|fairway|fw|hybrid|hyb|hy|h|rescue|driving iron|iron|i|utility|ut|u)';
+  const a = t.match(new RegExp('(\\d{1,2})\\s*(?:st|nd|rd|th)?[\\s-]*' + T + '(?![a-z])')), b = t.match(new RegExp('(?:^|[^a-z])' + T + '[\\s-]*(\\d{1,2})(?!\\d)'));
+  const got = a ? [a[2], a[1]] : b ? [b[1], b[2]] : null;
+  if (got && LOFTS[kind(got[0])][+got[1]]) return LOFTS[kind(got[0])][+got[1]];
+  if (/pitch|\bpw\b|^p$/.test(t)) return 45;
+  if (/gap|approach|attack|\b[gaud]w\b|^[gau]$/.test(t)) return 50;
+  if (/sand|\bsw\b|^s$/.test(t)) return 55;
+  if (/lob|\blw\b|^l$/.test(t)) return 60;
+  if (/wedge/.test(t)) return 50;
+  if (/^[1-9]$/.test(t)) return LOFTS.i[t];
+  if (/wood|fairway/.test(t)) return 15;
+  if (/hybrid|rescue/.test(t)) return 22.2;
+  if (/driving iron/.test(t)) return 18.2;
+  return null;
+}
+// Names it does not recognise go in by distance, or last if they have none
+function sortClubs() {
+  const all = data.clubs.map((c, k) => ({ c, k, l: loftOf(c.name || '') }));
+  const out = all.filter(x => x.l != null).sort((a, b) => a.l - b.l || (b.c.yds || 0) - (a.c.yds || 0) || a.k - b.k);
+  for (const x of all.filter(x => x.l == null)) {
+    const at = x.c.yds > 0 ? out.findIndex(o => o.l === 999 || (o.c.yds > 0 && o.c.yds < x.c.yds)) : -1;
+    at < 0 ? out.push(x) : out.splice(at, 0, x);
+  }
+  data.clubs = out.map(x => x.c);
+}
+// Slides one row to its place without disturbing a box you are typing in
+function settle(c, tr) {
+  const was = data.clubs.indexOf(c), body = $('rows');
+  if (was < 0 || tr.parentNode !== body) return;
+  sortClubs(); save();
+  const now = data.clubs.indexOf(c);
+  if (now !== was) {
+    tr.remove(); body.insertBefore(tr, body.children[now] || null);
+    tr.classList.add('moved'); setTimeout(() => tr.classList.remove('moved'), 1600);
+    if (!body.contains(document.activeElement)) tr.scrollIntoView({ block: 'nearest' });
+  }
+  renderWedges(); updateWind();
+}
+
 function renderRows() {
+  sortClubs();
   const order = unitOrder();
-  $('rows').replaceChildren(...data.clubs.map((c, i) => {
+  $('rows').replaceChildren(...data.clubs.map(c => {
     const name = make('input', 'cell');
     name.value = c.name; name.placeholder = 'Club name'; name.setAttribute('aria-label', 'Club name');
     name.addEventListener('input', () => { c.name = name.value; save(); updateWind(); });
-    name.addEventListener('change', renderWedges);
 
     const boxes = order.map((un, k) => {
       const box = make('input', 'cell n' + (k ? '' : ' main'));
@@ -328,7 +384,7 @@ function renderRows() {
         setTimeout(() => { del.classList.remove('sure'); del.textContent = '\u00d7'; }, 3000);
         return;
       }
-      data.clubs.splice(i, 1); save(); renderRows(); updateWind();
+      data.clubs.splice(data.clubs.indexOf(c), 1); save(); renderRows(); updateWind();
     });
 
     const tr = make('tr');
@@ -336,6 +392,8 @@ function renderRows() {
       const td = make('td', k === 1 || k === 2 ? 'num' : '');
       td.append(el); tr.append(td);
     });
+    // Sort once you leave the row, not while you type
+    tr.addEventListener('focusout', e => { if (!tr.contains(e.relatedTarget)) setTimeout(() => { if (!tr.contains(document.activeElement)) settle(c, tr); }, 0); });
     return tr;
   }));
   renderWedges();
@@ -391,7 +449,6 @@ function renderWedges() {
   const rest = data.clubs.filter(c => !isWedge(c) && c.name);
   $('addWedge').replaceChildren(new Option('Add a club to this chart', ''), ...rest.map(c => new Option(c.name, data.clubs.indexOf(c))));
 }
-$('sortRows').addEventListener('click', () => { data.clubs.sort((a, b) => (b.yds || 0) - (a.yds || 0)); save(); renderRows(); });
 $('simNotes').addEventListener('input', () => { data.simNotes = $('simNotes').value; save(); });
 $('addWedge').addEventListener('change', () => {
   const c = data.clubs[$('addWedge').value];
