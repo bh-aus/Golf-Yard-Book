@@ -146,7 +146,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 
 <main>
 <section class="page active" id="pg-yardage"><div class="in">
-  <p class="hint">Your carry distances. Type in either column and the other fills in. Replace the examples with your own.</p>
+  <p class="hint">Your carry distances. Type in either column and the other fills in.</p>
   <button class="sw" id="auto" type="button" role="switch"><span>Auto-sort by loft<small id="autoSay"></small></span><i></i></button>
   <table>
     <thead><tr><th class="g"></th><th>Club</th><th class="num" id="u1">Metres</th><th class="num" id="u2">Yards</th><th class="x"></th></tr></thead>
@@ -274,11 +274,12 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 const $ = id => document.getElementById(id);
 const KEY = 'yardbook.v1';
 const DEFAULT_CLUBS = [
-  ['Driver',210],['3 Wood',195],['5 Wood',183],['4 Hybrid',174],['5 Iron',165],
-  ['6 Iron',155],['7 Iron',146],['8 Iron',137],['9 Iron',128],['Pitching Wedge',119],
-  ['Gap Wedge',107],['Sand Wedge',96],['Lob Wedge',82]
+  ['Driver',270],['3 Wood',235],['3 Iron',215],['4 Iron',205],['5 Iron',190],
+  ['6 Iron',175],['7 Iron',160],['8 Iron',145],['9 Iron',135],['44\u00b0 Wedge',125],
+  ['48\u00b0 Wedge',115],['54\u00b0 Wedge',100],['60\u00b0 Wedge',85]
 ];
-const OLD_EXAMPLES = '230,215,200,190,180,170,160,150,140,130,117,105,90';
+// Loft: [first example distance, stock distance]. Applied once, and only where the example was never changed
+const STOCK = { 26: [165, 190], 29.5: [155, 175], 33: [146, 160], 37: [137, 145], 41: [128, 135], 44: [119, 125], 48: [107, 115], 54: [96, 100], 60: [82, 85] };
 
 /* ---------- Saved data ---------- */
 let data = null;
@@ -288,13 +289,9 @@ if (!data || !Array.isArray(data.clubs)) {
 }
 
 // Club distances (c.yds) are always stored in metres; yards are worked out for display.
-// Data from the first version: untouched yard examples become metre examples.
 function tidy() {
   data.settings = Object.assign({ kH: 1, kT: 0.5, uS: 'km/h', auto: true }, data.settings);
   if (data.v !== 2 || !['m', 'yd'].includes(data.settings.uD)) data.settings.uD = 'm';
-  if (data.v !== 2 && data.clubs.map(c => c.yds).join() === OLD_EXAMPLES) {
-    data.clubs.forEach((c, i) => { c.yds = DEFAULT_CLUBS[i][1]; });
-  }
   data.v = 2;
 }
 tidy();
@@ -793,6 +790,10 @@ function go(id) {
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.pg)));
 
+if (!data.stock) {
+  for (const c of data.clubs) { const x = STOCK[loftOf(c.name || '')]; if (x && Math.round(c.yds) === x[0]) c.yds = x[1]; }
+  data.stock = 1;
+}
 renderRows(); loadSettings(); showShot(); showDir(); renderCard(); save();
 
 </script>
