@@ -86,6 +86,17 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 .wedge td:first-child{font:400 19px/1.15 var(--serif);padding-right:6px;overflow-wrap:anywhere}
 
 #rows tr{scroll-margin:70px 0 110px}#rows tr td{transition:background .8s}#rows tr.moved td{background:#f3ead0;transition:none}
+/* Order: drag handle and auto-sort switch */
+#pg-yardage table:first-of-type .num{width:66px}#pg-yardage table:first-of-type th.x{width:36px}#pg-yardage th.g{width:32px}
+.grip{display:block;width:32px;height:50px;border:0;background:none;padding:0;color:#8b958f;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip svg{display:block;width:18px;height:18px;fill:currentColor;pointer-events:none}
+#rows tr.drag{position:relative;z-index:1}#rows tr.drag td{background:#f3ead0;transition:none;border-bottom-color:var(--brass)}
+.dragging{-webkit-user-select:none;user-select:none;cursor:grabbing}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;border:0;border-block:1px solid var(--rule);background:none;padding:6px 0;margin-bottom:6px;text-align:left;font-weight:600;color:var(--green)}
+.sw small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.sw i{flex:none;width:50px;height:30px;border-radius:15px;background:#a9b3ad;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true] i{background:var(--green)}.sw[aria-checked=true] i::after{transform:translateX(20px)}
 /* X-Golf and wind extras */
 .sim .num{width:58px}.sim td:first-child{font:400 19px/1.15 var(--serif);padding:7px 6px 7px 0;overflow-wrap:anywhere}
 .sim small{display:block;font:400 14px/1.3 var(--sans);color:var(--soft)}
@@ -136,12 +147,13 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 <main>
 <section class="page active" id="pg-yardage"><div class="in">
   <p class="hint">Your carry distances. Type in either column and the other fills in. Replace the examples with your own.</p>
+  <button class="sw" id="auto" type="button" role="switch"><span>Auto-sort by loft<small id="autoSay"></small></span><i></i></button>
   <table>
-    <thead><tr><th>Club</th><th class="num" id="u1">Metres</th><th class="num" id="u2">Yards</th><th class="x"></th></tr></thead>
+    <thead><tr><th class="g"></th><th>Club</th><th class="num" id="u1">Metres</th><th class="num" id="u2">Yards</th><th class="x"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <button class="btn" id="addRow" type="button" style="margin-top:16px">Add a club</button>
-  <p class="hint">Clubs sort themselves by standard loft. Type names your way, such as 4H, 7W, 5 iron, PW or 56&deg;.</p>
+
 
   <h2>Wedge chart</h2>
   <table class="wedge">
@@ -278,7 +290,7 @@ if (!data || !Array.isArray(data.clubs)) {
 // Club distances (c.yds) are always stored in metres; yards are worked out for display.
 // Data from the first version: untouched yard examples become metre examples.
 function tidy() {
-  data.settings = Object.assign({ kH: 1, kT: 0.5, uS: 'km/h' }, data.settings);
+  data.settings = Object.assign({ kH: 1, kT: 0.5, uS: 'km/h', auto: true }, data.settings);
   if (data.v !== 2 || !['m', 'yd'].includes(data.settings.uD)) data.settings.uD = 'm';
   if (data.v !== 2 && data.clubs.map(c => c.yds).join() === OLD_EXAMPLES) {
     data.clubs.forEach((c, i) => { c.yds = DEFAULT_CLUBS[i][1]; });
@@ -332,6 +344,7 @@ function loftOf(name) {
 }
 // Names it does not recognise go in by distance, or last if they have none
 function sortClubs() {
+  if (!data.settings.auto) return;          // your own order
   const all = data.clubs.map((c, k) => ({ c, k, l: loftOf(c.name || '') }));
   const out = all.filter(x => x.l != null).sort((a, b) => a.l - b.l || (b.c.yds || 0) - (a.c.yds || 0) || a.k - b.k);
   for (const x of all.filter(x => x.l == null)) {
@@ -354,8 +367,64 @@ function settle(c, tr) {
   renderWedges(); updateWind();
 }
 
+function showAuto() {
+  const on = data.settings.auto;
+  $('auto').setAttribute('aria-checked', on);
+  $('autoSay').textContent = on ? 'Dragging a club turns this off' : 'Your own order. Drag the dots to move a club';
+}
+$('auto').addEventListener('click', () => { data.settings.auto = !data.settings.auto; renderRows(); save(); });
+
+const clubOf = new WeakMap();                // table row -> club
+function keepOrder() {                       // takes the order on screen and switches auto-sort off
+  const now = [...$('rows').children].map(r => clubOf.get(r));
+  if (now.every((c, i) => c === data.clubs[i])) return;
+  data.clubs = now; data.settings.auto = false;
+  save(); showAuto(); renderWedges(); updateWind();
+}
+function gripFor(tr, c) {
+  const b = make('button', 'grip'), body = $('rows');
+  b.type = 'button'; b.setAttribute('aria-label', 'Move ' + (c.name || 'club') + '. Drag, or use the up and down arrow keys');
+  b.innerHTML = '<svg viewBox="0 0 18 18"><circle cx="6" cy="3.500" r="1.700"/><circle cx="12" cy="3.500" r="1.700"/><circle cx="6" cy="9" r="1.700"/><circle cx="12" cy="9" r="1.700"/><circle cx="6" cy="14.500" r="1.700"/><circle cx="12" cy="14.500" r="1.700"/></svg>';
+  b.addEventListener('keydown', e => {
+    const to = e.key === 'ArrowUp' ? tr.previousElementSibling : e.key === 'ArrowDown' ? tr.nextElementSibling : null;
+    if (!to) return;
+    e.preventDefault(); e.key === 'ArrowUp' ? tr.after(to) : tr.before(to); keepOrder();
+  });
+  b.addEventListener('pointerdown', e => {
+    if (e.button || body.querySelector('.drag')) return;
+    e.preventDefault(); document.activeElement?.blur();
+    const id = e.pointerId, r0 = tr.getBoundingClientRect(), grab = e.clientY - r0.top;
+    let y = e.clientY, raf = 0;
+    tr.classList.add('drag'); document.body.classList.add('dragging');
+    // The dragged row stays put in the page and its neighbours step around it, so the touch is never lost
+    const place = () => {
+      tr.style.transform = '';
+      const h = tr.offsetHeight, top = y - grab;
+      for (let p; (p = tr.previousElementSibling) && top < p.getBoundingClientRect().top + p.offsetHeight / 2;) tr.after(p);
+      for (let n; (n = tr.nextElementSibling) && top + h > n.getBoundingClientRect().top + n.offsetHeight / 2;) tr.before(n);
+      const list = body.getBoundingClientRect(), at = Math.min(Math.max(top, list.top - 10), list.bottom - h + 10);
+      tr.style.transform = `translateY(${at - tr.getBoundingClientRect().top}px)`;
+    };
+    const tick = () => {                     // scrolls when you reach the top or bottom of the screen
+      const low = innerHeight - 130, by = y < 90 ? (y - 90) / 7 : y > low ? (y - low) / 7 : 0, list = body.getBoundingClientRect();
+      if ((by < 0 && list.top < 80) || (by > 0 && list.bottom > low)) { scrollBy(0, by); place(); }
+      raf = requestAnimationFrame(tick);
+    };
+    const move = m => { if (m.pointerId === id) { y = m.clientY; place(); } };
+    const end = m => {
+      if (m.pointerId !== id) return;
+      cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      tr.style.transform = ''; tr.classList.remove('drag'); document.body.classList.remove('dragging');
+      keepOrder();
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    raf = requestAnimationFrame(tick);
+  });
+  return b;
+}
+
 function renderRows() {
-  sortClubs();
+  sortClubs(); showAuto();
   const order = unitOrder();
   $('rows').replaceChildren(...data.clubs.map(c => {
     const name = make('input', 'cell');
@@ -387,9 +456,9 @@ function renderRows() {
       data.clubs.splice(data.clubs.indexOf(c), 1); save(); renderRows(); updateWind();
     });
 
-    const tr = make('tr');
-    [name, ...boxes, del].forEach((el, k) => {
-      const td = make('td', k === 1 || k === 2 ? 'num' : '');
+    const tr = make('tr'); clubOf.set(tr, c);
+    [gripFor(tr, c), name, ...boxes, del].forEach((el, k) => {
+      const td = make('td', k === 2 || k === 3 ? 'num' : '');
       td.append(el); tr.append(td);
     });
     // Sort once you leave the row, not while you type
