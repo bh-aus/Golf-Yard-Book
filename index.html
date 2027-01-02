@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Golf Yardage Book</title>
-<meta name="claude:search" content="A golf yardage book and wind calculator. The player enters carry distances for each club in metres or yards, then turns a compass dial to the wind and sees what distance the shot plays and what percentage of which club to hit. It also has a scorecard and a wedge chart. Bottle green, white and brass, styled like a country club scorecard.">
+<meta name="claude:search" content="A golf yardage book and wind calculator. The player enters carry distances for each club in metres or yards, then turns a compass dial to the wind and sees what distance the shot plays and what percentage of which club to hit. It also has separate yardages and notes for X-Golf simulator rounds, a scorecard and a wedge chart. Bottle green, white and brass, styled like a country club scorecard.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Yardages">
@@ -33,7 +33,7 @@ h1{font:400 25px/1.1 var(--serif);margin:0;flex:1}
 .seg button{border:0;background:none;color:#e9dfc4;font-size:14px;font-weight:500;min-height:44px;padding:0 11px}
 .seg button.on{background:var(--brass);color:var(--deep);font-weight:600}
 
-#pg-yardage{border-top:1px solid var(--brass);padding:0 18px 24px}
+#pg-yardage,#pg-sim{border-top:1px solid var(--brass);padding:0 18px 24px}
 .hint{font-size:14px;color:var(--soft);margin:14px 0 8px}
 table{width:100%;border-collapse:collapse}
 th{font-size:14px;font-weight:500;color:var(--brassink);text-align:left;padding:8px 0;border-bottom:2px solid var(--green)}
@@ -55,10 +55,10 @@ textarea.box{resize:vertical}
 label.l{display:block;font-size:14px;color:var(--soft);margin-bottom:5px}
 
 .green{background:linear-gradient(var(--green),var(--deep));color:#fff;padding:4px 18px 16px;border-bottom:3px solid var(--brass)}
-.fields{display:flex;gap:22px}.fields label{flex:1;font-size:14px;color:#d9cfb2}
+.fields{display:flex;gap:16px}.fields label{flex:1;font-size:14px;color:#d9cfb2}
 .fields input{display:block;width:100%;border:0;border-bottom:1px solid var(--brass);border-radius:0;background:none;color:#fff;font:400 32px/1.1 var(--serif);padding:3px 0 5px;appearance:textfield;-moz-appearance:textfield}
 .fields input::placeholder{color:#6d8a7d}
-.dial{width:min(236px,62vw);margin:16px auto 0;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.dial{width:min(220px,57vw);margin:14px auto 0;border-radius:50%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .dial svg{display:block;width:100%;pointer-events:none}
 .dir{text-align:center;font:400 21px/1.2 var(--serif);margin:10px 0 0}
 .tip{text-align:center;font-size:14px;color:#b9c8bf;margin:3px 0 0}
@@ -84,6 +84,17 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 .wedge .num{width:62px}.wedge .cell{min-height:46px}.wedge .cell.n{color:var(--green);font-size:22px}
 .wedge output{display:block;text-align:right;font:400 22px var(--serif);color:var(--soft)}
 .wedge td:first-child{font:400 19px/1.15 var(--serif);padding-right:6px;overflow-wrap:anywhere}
+
+/* X-Golf and wind extras */
+.sim .num{width:58px}.sim td:first-child{font:400 19px/1.15 var(--serif);padding:7px 6px 7px 0;overflow-wrap:anywhere}
+.sim small{display:block;font:400 14px/1.3 var(--sans);color:var(--soft)}
+.sim output{display:block;text-align:right;font-size:16px;font-weight:600;color:var(--soft)}.sim output.up{color:var(--green)}.sim output.dn{color:var(--claret)}
+.lead{font:400 22px/1.25 var(--serif);margin:18px 0 4px}
+.which{display:flex;border:1px solid var(--brass);border-radius:4px;overflow:hidden;margin:2px 0 12px}
+.which button{flex:1;min-height:44px;border:0;background:none;color:#e9dfc4;font-weight:600;font-size:15px}.which button.on{background:var(--brass);color:var(--deep)}
+.hill{flex:1.15;font-size:14px;color:#d9cfb2}.hill>div{display:flex;align-items:flex-end}.hill input{flex:1}
+.hill button{flex:none;height:44px;border:0;border-bottom:1px solid var(--brass);background:none;color:#ecd596;font-size:15px;font-weight:600;padding:0 0 0 4px}
+#update{position:fixed;inset:auto 14px calc(78px + env(safe-area-inset-bottom));max-width:572px;margin:0 auto;min-height:50px;border:0;border-radius:4px;background:var(--brass);color:var(--deep);font-weight:600;z-index:3;box-shadow:0 2px 0 #09221a55}
 
 /* Shared by the scorecard */
 [hidden]{display:none!important}
@@ -128,7 +139,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
     <thead><tr><th>Club</th><th class="num" id="u1">Metres</th><th class="num" id="u2">Yards</th><th class="x"></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <button class="btn" id="addRow" type="button" style="margin-top:16px">Add a club</button>
+  <div class="two" style="margin-top:16px"><button class="btn" id="addRow" type="button">Add a club</button><button class="btn" id="sortRows" type="button">Sort by distance</button></div>
 
   <h2>Wedge chart</h2>
   <table class="wedge">
@@ -151,13 +162,31 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
   <p class="hint" id="offline"></p>
 </div></section>
 
+<section class="page" id="pg-sim"><div class="in">
+  <p class="lead" id="simLead"></p>
+  <p class="hint" style="margin-top:0">Your carry at X-Golf. Clubs come from the Yardages page, and the last column is the difference from your course number.</p>
+  <table class="sim">
+    <thead><tr><th>Club</th><th class="num" id="v1">Metres</th><th class="num" id="v2">Yards</th><th class="num">Diff</th></tr></thead>
+    <tbody id="simRows"></tbody>
+  </table>
+  <h2>X-Golf wedge chart</h2>
+  <table class="wedge">
+    <thead><tr><th>Club</th><th class="num">Half</th><th class="num">3/4</th><th class="num">Full</th></tr></thead>
+    <tbody id="simWedges"></tbody>
+  </table>
+  <h2>X-Golf notes</h2>
+  <textarea class="box" id="simNotes" rows="6" aria-label="X-Golf notes" placeholder="Bay, ball and tee settings, putting speed, how each club reads"></textarea>
+</div></section>
+
 <section class="page" id="pg-wind">
   <div class="green"><div class="in">
+    <div class="which" id="which" role="group" aria-label="Which yardages to use"><button type="button" data-set="course">Course yardages</button><button type="button" data-set="sim">X-Golf yardages</button></div>
     <div class="fields">
       <label>Distance (<span class="ud">m</span>)<input id="dist" type="number" inputmode="decimal" placeholder="150"></label>
       <label>Wind (<span class="us">km/h</span>)<input id="ws" type="number" inputmode="decimal" placeholder="0"></label>
+      <div class="hill"><label for="hill">Slope (<span class="ud">m</span>)</label><div><input id="hill" type="number" inputmode="decimal" placeholder="0"><button type="button" id="hillDir"></button></div></div>
     </div>
-    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Wind direction" aria-valuemin="0" aria-valuemax="355" aria-valuenow="0">
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Wind direction" aria-valuemin="0" aria-valuemax="355" aria-valuenow="0" title="Turn the arrow the way the wind blows">
       <svg viewBox="0 0 240 240" aria-hidden="true">
         <defs><linearGradient id="bz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0dca4"/><stop offset="1" stop-color="#94742f"/></linearGradient></defs>
         <circle cx="120" cy="123" r="116" fill="#05150f"/>
@@ -173,7 +202,6 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
       </svg>
     </div>
     <p class="dir" id="dirLabel"></p>
-    <p class="tip">Turn the arrow the way the wind blows</p>
   </div></div>
   <div class="in">
     <div class="result">
@@ -186,7 +214,7 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
         <div><label class="l" for="kH">Headwind, % per mph</label><input class="box" id="kH" type="number" step="0.1" inputmode="decimal"></div>
         <div><label class="l" for="kT">Tailwind, % per mph</label><input class="box" id="kT" type="number" step="0.1" inputmode="decimal"></div>
       </div>
-      <p class="hint">A rule of thumb: each mph into the wind adds 1% to the shot, each mph behind takes off 0.5%. Wind in km/h is converted for you. Change these to suit your ball flight.</p>
+      <p class="hint">A rule of thumb: each mph into the wind adds 1% to the shot, each mph behind takes off 0.5%. Wind in km/h is converted for you. Change these to suit your ball flight. Slope counts one for one: a green 5 m above you plays 5 m longer.</p>
     </details>
   </div>
 </section>
@@ -222,9 +250,11 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 
 <nav>
   <button type="button" class="on" data-pg="pg-yardage" data-title="Yardage Book"><svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2ZM5 19a2 2 0 0 1 2-2h12M9 7h6M9 11h6"/></svg>Yardages</button>
+  <button type="button" data-pg="pg-sim" data-title="X-Golf"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4M11 13V7l4 1.500-4 1.500"/></svg>X-Golf</button>
   <button type="button" data-pg="pg-wind" data-title="Wind"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/></svg>Wind</button>
   <button type="button" data-pg="pg-card" data-title="Scorecard"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 14h16M12 8v13"/></svg>Scorecard</button>
 </nav>
+<button id="update" type="button" hidden>New version ready. Tap to update</button>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -311,33 +341,58 @@ function renderRows() {
   renderWedges();
 }
 
-/* Wedge chart: half (c.half) and three-quarter (c.tq) carries, stored in metres on the club itself */
+/* Each club keeps two sets of carries, all stored in metres */
+const SETS = { course: { full: 'yds', half: 'half', tq: 'tq' }, sim: { full: 'sim', half: 'simHalf', tq: 'simTq' } };
 const isWedge = c => c.w ?? /wedge|\b[pgaslu]w\b|^\s*[4-6]\d\s*(\u00b0|deg)?\s*$/i.test(c.name);
-function renderWedges() {
-  const un = data.settings.uD;
-  $('wedgeUnit').textContent = UNIT_NAMES[un].toLowerCase();
-  $('wedges').replaceChildren(...data.clubs.filter(isWedge).map(c => {
-    const tr = make('tr'), cell = (el, cls) => { const td = make('td', cls); td.append(el); tr.append(td); };
-    cell(c.name || 'Unnamed club');
-    for (const k of ['half', 'tq']) {
-      const box = make('input', 'cell n');
-      box.type = 'number'; box.inputMode = 'numeric'; box.placeholder = '\u2013';
-      box.setAttribute('aria-label', c.name + (k === 'half' ? ' half swing' : ' three-quarter swing'));
-      box.value = shown(c[k], un);
-      box.addEventListener('focus', () => box.select());
-      box.addEventListener('input', () => { c[k] = box.value === '' ? null : Number(box.value) / PER[un]; save(); updateWind(); });
-      cell(box, 'num');
+function numBox(c, k, un, label, after) {
+  const box = make('input', 'cell n');
+  box.type = 'number'; box.inputMode = 'numeric'; box.placeholder = '\u2013'; box.setAttribute('aria-label', label);
+  box.value = shown(c[k], un);
+  box.addEventListener('focus', () => box.select());
+  box.addEventListener('input', () => { c[k] = box.value === '' ? null : Number(box.value) / PER[un]; save(); updateWind(); after?.(); });
+  return box;
+}
+const rowOf = cells => { const tr = make('tr'); cells.forEach(([el, cls]) => { const td = make('td', cls); td.append(el); tr.append(td); }); return tr; };
+function fillWedges(id, set, canRemove) {
+  const un = data.settings.uD, K = SETS[set];
+  $(id).replaceChildren(...data.clubs.filter(isWedge).map(c => {
+    const full = make('output'); full.textContent = shown(c[K.full], un) || '\u2013';
+    const cells = [[c.name || 'Unnamed club'], [numBox(c, K.half, un, c.name + ' half swing'), 'num'], [numBox(c, K.tq, un, c.name + ' three-quarter swing'), 'num'], [full, 'num']];
+    if (canRemove) {
+      const del = make('button', 'del');
+      del.type = 'button'; del.textContent = '\u00d7'; del.setAttribute('aria-label', 'Take ' + c.name + ' off the wedge chart');
+      del.addEventListener('click', () => { c.w = false; save(); renderWedges(); });
+      cells.push([del]);
     }
-    const full = make('output'); full.textContent = shown(c.yds, un) || '\u2013'; cell(full, 'num');
-    const del = make('button', 'del');
-    del.type = 'button'; del.textContent = '\u00d7'; del.setAttribute('aria-label', 'Take ' + c.name + ' off the wedge chart');
-    del.addEventListener('click', () => { c.w = false; save(); renderWedges(); });
-    cell(del);
-    return tr;
+    return rowOf(cells);
   }));
+}
+function renderSim() {
+  const order = unitOrder(), un = order[0];
+  order.forEach((x, k) => $('v' + (k + 1)).textContent = UNIT_NAMES[x]);
+  const gap = c => shown(c.sim, un) - shown(c.yds, un), signed = d => d > 0 ? '+' + d : d < 0 ? '\u2212' + -d : '0';
+  const lead = () => {
+    const both = data.clubs.filter(c => c.sim > 0 && c.yds > 0), avg = both.length ? Math.round(both.reduce((a, c) => a + gap(c), 0) / both.length) : 0;
+    $('simLead').textContent = !both.length ? 'Enter your X-Golf distances' : avg === 0 ? 'X-Golf reads about the same as the course' : 'X-Golf reads about ' + Math.abs(avg) + ' ' + un + (avg > 0 ? ' longer' : ' shorter') + ' than the course';
+  };
+  $('simRows').replaceChildren(...data.clubs.map(c => {
+    const name = make('div'), sm = make('small'), out = make('output');
+    sm.textContent = c.yds > 0 ? 'Course ' + shown(c.yds, un) + ' ' + un : 'No course number'; name.append(c.name || 'Unnamed club', sm);
+    const diff = () => { const ok = c.sim > 0 && c.yds > 0, d = ok ? gap(c) : 0; out.textContent = ok ? signed(d) : ''; out.className = d > 0 ? 'up' : d < 0 ? 'dn' : ''; };
+    const boxes = order.map((x, k) => numBox(c, 'sim', x, c.name + ' at X-Golf, ' + UNIT_NAMES[x], () => { boxes[1 - k].value = shown(c.sim, order[1 - k]); diff(); lead(); fillWedges('simWedges', 'sim'); }));
+    boxes[0].classList.add('main'); diff();
+    return rowOf([[name], [boxes[0], 'num'], [boxes[1], 'num'], [out, 'num']]);
+  }));
+  lead();
+}
+function renderWedges() {
+  $('wedgeUnit').textContent = UNIT_NAMES[data.settings.uD].toLowerCase();
+  fillWedges('wedges', 'course', true); fillWedges('simWedges', 'sim'); renderSim();
   const rest = data.clubs.filter(c => !isWedge(c) && c.name);
   $('addWedge').replaceChildren(new Option('Add a club to this chart', ''), ...rest.map(c => new Option(c.name, data.clubs.indexOf(c))));
 }
+$('sortRows').addEventListener('click', () => { data.clubs.sort((a, b) => (b.yds || 0) - (a.yds || 0)); save(); renderRows(); });
+$('simNotes').addEventListener('input', () => { data.simNotes = $('simNotes').value; save(); });
 $('addWedge').addEventListener('change', () => {
   const c = data.clubs[$('addWedge').value];
   if (c) { c.w = true; save(); renderWedges(); }
@@ -371,7 +426,7 @@ $('importBtn').addEventListener('click', () => {
 /* ---------- Units and settings ---------- */
 function loadSettings() {
   for (const k of ['kH', 'kT', 'uS']) $(k).value = data.settings[k];
-  $('notes').value = data.notes || '';
+  $('notes').value = data.notes || ''; $('simNotes').value = data.simNotes || '';
   showUnits();
 }
 function showUnits() {
@@ -388,6 +443,7 @@ document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click'
   if (from === to) return;
   const d = parseFloat($('dist').value);
   if (!isNaN(d)) $('dist').value = Math.round(d / PER[from] * PER[to]);
+  const h = parseFloat($('hill').value); if (!isNaN(h)) $('hill').value = Math.round(h / PER[from] * PER[to]);
   data.settings.uD = to;
   save(); showUnits(); renderRows(); updateWind();
 }));
@@ -399,12 +455,21 @@ for (const k of ['kH', 'kT']) $(k).addEventListener('input', () => {
 });
 
 /* ---------- Wind ---------- */
-let turn = 0, lastPt = null;
+let turn = 0, lastPt = null, set = 'course', uphill = true;
+// The shot comes back if the phone reloads the app mid-round, and clears after 5 hours
+const shot = data.shot && Date.now() - data.shot.at < 5 * 36e5 ? data.shot : null;
+if (shot) { $('dist').value = shot.d; $('ws').value = shot.w; $('hill').value = shot.h; turn = shot.turn || 0; set = shot.set === 'sim' ? 'sim' : 'course'; uphill = shot.up !== false; }
+function showShot() {
+  document.querySelectorAll('#which button').forEach(b => { const on = b.dataset.set === set; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('hillDir').textContent = uphill ? '\u25b2 Up' : '\u25bc Down'; $('hillDir').setAttribute('aria-label', uphill ? 'Uphill. Tap for downhill' : 'Downhill. Tap for uphill');
+}
 const windFrom = () => Math.round(turn / 5) * 5 % 360;   // clockwise from the target
 
 function updateWind() {
   const d = parseFloat($('dist').value), w = Math.max(0, parseFloat($('ws').value) || 0);
-  const s = data.settings, u = ' ' + s.uD;
+  const s = data.settings, u = ' ' + s.uD, K = SETS[set];
+  const hill = Math.abs(parseFloat($('hill').value) || 0) * (uphill ? 1 : -1);
+  data.shot = { d: $('dist').value, w: $('ws').value, h: $('hill').value, turn, set, up: uphill, at: Date.now() }; save();
   const put = o => { for (const k in o) $(k).textContent = o[k]; };
   if (!(d > 0)) return put({ play: '--', club: 'Enter a distance', alt: '', pdetail: 'Add the wind speed, then turn the arrow.', cross: '' });
 
@@ -412,17 +477,17 @@ function updateWind() {
   const head = (s.uS === 'km/h' ? w * 0.621371 : w) * Math.cos(a);   // mph, + into, - behind
   const side = w * Math.sin(a);                                       // + from the right
   const adj = d * head / 100 * (head >= 0 ? s.kH : s.kT);
-  const play = Math.round(d + adj), diff = Math.round(adj);
+  const play = Math.max(1, Math.round(d + adj + hill)), diff = Math.round(adj), rise = Math.round(hill);
   put({
     play: play + u,
-    pdetail: diff === 0 ? 'No change for head or tail wind.' : Math.abs(diff) + u + (diff > 0 ? ' added for the headwind.' : ' taken off for the tailwind.'),
+    pdetail: diff === 0 ? 'No change for head or tail wind.' : Math.abs(diff) + u + (diff > 0 ? ' added for the headwind.' : ' taken off for the tailwind.') + (rise ? ' ' + Math.abs(rise) + u + (rise > 0 ? ' added for uphill.' : ' taken off for downhill.') : ''),
     cross: Math.abs(side) < 0.5 ? '' : Math.round(Math.abs(side)) + ' ' + s.uS + ' across from the ' + (side > 0 ? 'right' : 'left') + '. Aim ' + (side > 0 ? 'right' : 'left') + ' of the target.'
   });
 
   // Shortest club in the player's own list that reaches, as a % of its full carry
-  const clubs = data.clubs.filter(c => c.yds > 0 && c.name.trim())
-    .map(c => ({ name: c.name, n: shown(c.yds, s.uD) })).sort((x, y) => x.n - y.n);
-  if (!clubs.length) return put({ club: 'No clubs yet', alt: 'Add them on the Yardages page.' });
+  const clubs = data.clubs.filter(c => c[K.full] > 0 && c.name.trim())
+    .map(c => ({ name: c.name, n: shown(c[K.full], s.uD) })).sort((x, y) => x.n - y.n);
+  if (!clubs.length) return put({ club: 'No clubs yet', alt: 'Add them on the ' + (set === 'sim' ? 'X-Golf' : 'Yardages') + ' page.' });
   const i = clubs.findIndex(c => c.n >= play);
   if (i < 0) {
     const top = clubs[clubs.length - 1];
@@ -430,7 +495,7 @@ function updateWind() {
   }
   const c = clubs[i], down = clubs[i - 1], pct = Math.round(play / c.n * 100);
   // A saved half or three-quarter swing that lands within 3 of the number
-  const part = data.clubs.filter(isWedge).flatMap(w => [[w.half, 'Half '], [w.tq, '3/4 ']].filter(x => x[0] > 0)
+  const part = data.clubs.filter(isWedge).flatMap(w => [[w[K.half], 'Half '], [w[K.tq], '3/4 ']].filter(x => x[0] > 0)
     .map(([m, t]) => ({ t: t + w.name, n: shown(m, s.uD) }))).sort((x, y) => Math.abs(x.n - play) - Math.abs(y.n - play))[0];
   put({
     club: (pct >= 100 ? 'Full ' : pct + '% ') + c.name,
@@ -438,7 +503,9 @@ function updateWind() {
       + (part && pct < 100 && Math.abs(part.n - play) <= 3 ? ' Or your ' + part.t + ' (' + part.n + u + ').' : '')
   });
 }
-for (const k of ['dist', 'ws']) $(k).addEventListener('input', updateWind);
+for (const k of ['dist', 'ws', 'hill']) { $(k).addEventListener('input', updateWind); $(k).addEventListener('focus', () => $(k).select()); }
+document.querySelectorAll('#which button').forEach(b => b.addEventListener('click', () => { set = b.dataset.set; showShot(); updateWind(); }));
+$('hillDir').addEventListener('click', () => { uphill = !uphill; showShot(); updateWind(); });
 
 /* ---------- Dial ---------- */
 const dial = $('dial');
@@ -600,16 +667,14 @@ function go(id) {
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.pg)));
 
-renderRows(); loadSettings(); showDir(); renderCard(); save();
+renderRows(); loadSettings(); showShot(); showDir(); renderCard(); save();
 
-/* Keeps the shot on screen when a new version of the page loads */
-const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ d: $('dist').value, w: $('ws').value, turn, pg: document.querySelector('.page.active').id }));
-hot?.ready?.(s => { if (!s?.pg) return; $('dist').value = s.d; $('ws').value = s.w; turn = s.turn || 0; go(s.pg); showDir(); });
 </script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'new-version') $('update').hidden = false; });
+  $('update').addEventListener('click', () => location.reload());
   navigator.serviceWorker.ready.then(() => { $('offline').textContent = 'Ready to use offline.'; });
 }
 navigator.storage?.persist?.();
