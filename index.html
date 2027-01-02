@@ -520,7 +520,6 @@ function tally(hs) {
 }
 const isGir = h => h.s - h.p <= h.par - 2;
 
-const COURSES = ['Royal Fremantle', 'The Cut', 'Nedlands', 'Collier Park', 'Wembley', 'Point Walter'];
 document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => {
   const n = +b.dataset.start, name = $('startName').value.trim() || 'Round', same = x => x.name.toLowerCase() === name.toLowerCase() && x.h.length === n;
   const last = rounds.find(same);           // pars come from the last round played there
@@ -560,7 +559,7 @@ function renderCard() {
     document.querySelectorAll('#cF button').forEach(b => { const on = h.f === +b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('cardTable').replaceChildren(cardTable(round.h, ri));
   } else {
-    $('courseNames').replaceChildren(...[...new Set([...rounds.map(r => r.name).filter(x => x !== 'Round'), ...COURSES])].map(x => new Option(x)));
+    $('courseNames').replaceChildren(...[...new Set(rounds.map(r => r.name).filter(x => x !== 'Round'))].map(x => new Option(x)));
   }
   $('past').replaceChildren(...(rounds.length ? rounds.map(r => {
     const t = tally(r.h), d = make('details'), s = make('summary'), w = make('div');
