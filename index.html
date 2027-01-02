@@ -56,7 +56,7 @@ h1{font:400 27px/1.1 var(--serif);margin:0;flex:1}
 
 h2{font:400 25px/1.2 var(--serif);color:var(--green);margin:40px 0 6px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:22px 0 8px}
-.top h2{margin:0}.top p,.sub{font:var(--label);color:var(--soft);margin:2px 0 0}
+.top h2{margin:0}.top p{font:var(--label);color:var(--soft);margin:2px 0 0}
 .link{flex:none;min-height:44px;font:var(--label);font-size:19px;color:var(--brassink);border-bottom:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--brass);white-space:nowrap}
 .green .link{color:var(--pale)}.link.bad{color:var(--claret);text-decoration-color:#8a1f3155}
 .hint{font-size:14px;color:var(--soft);margin:12px 0 8px}
@@ -192,7 +192,7 @@ dialog .f{margin-top:14px}
 
 <main>
 <section class="page active" id="pg-yardage"><div class="in">
-  <div class="top"><div><h2>In the bag</h2><p id="bagSub"></p></div><button class="link" id="editBag" type="button">Edit</button></div>
+  <div class="top"><div><h2>In the bag</h2></div><button class="link" id="editBag" type="button">Edit</button></div>
   <button class="sw" id="auto" type="button" role="switch" hidden><span>Sort by loft<small id="autoSay"></small></span><i></i></button>
   <table id="bag">
     <thead><tr><th class="g"></th><th>Club</th><th class="num" id="u1">Metres</th><th class="num" id="u2">Yards</th><th class="gap">Gap</th><th class="x"></th></tr></thead>
@@ -202,7 +202,6 @@ dialog .f{margin-top:14px}
 
 
   <h2>Wedge chart</h2>
-  <p class="sub">Half and three-quarter swings, in <span id="wedgeUnit">metres</span></p>
   <table class="wedge">
     <thead><tr><th>Club</th><th class="num">Half</th><th class="num">3/4</th><th class="num">Full</th></tr></thead>
     <tbody id="wedges"></tbody>
@@ -488,13 +487,12 @@ function gripFor(tr, c) {
 // The gap to your next club down, and how far each brass rule runs
 let editing = false;
 function dress() {
-  const un = data.settings.uD, far = [...data.clubs].filter(c => c.yds > 0).sort((a, b) => b.yds - a.yds), n = data.clubs.length;
+  const un = data.settings.uD, far = [...data.clubs].filter(c => c.yds > 0).sort((a, b) => b.yds - a.yds);
   for (const tr of $('rows').children) {
     const c = clubOf.get(tr), next = far[far.indexOf(c) + 1];
     tr.style.setProperty('--w', c.yds > 0 ? (c.yds / far[0].yds * 100).toFixed(1) + '%' : '0');
     tr.querySelector('.gap').textContent = c.yds > 0 && next ? shown(c.yds, un) - shown(next.yds, un) : '';
   }
-  $('bagSub').textContent = editing ? 'Rename, add, remove or drag' : n + (n === 1 ? ' club' : ' clubs') + ', carry distances';
 }
 $('editBag').addEventListener('click', () => {
   editing = !editing;
@@ -592,7 +590,6 @@ function renderSim() {
   lead();
 }
 function renderWedges() {
-  $('wedgeUnit').textContent = UNIT_NAMES[data.settings.uD].toLowerCase();
   fillWedges('wedges', 'course', true); fillWedges('simWedges', 'sim'); renderSim();
   const rest = data.clubs.filter(c => !isWedge(c) && c.name);
   $('addWedge').replaceChildren(new Option('Add a club to this chart', ''), ...rest.map(c => new Option(c.name, data.clubs.indexOf(c))));
