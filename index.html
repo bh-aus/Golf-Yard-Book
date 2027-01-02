@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Golf Yardage Book</title>
-<meta name="claude:search" content="A golf yardage book and wind calculator. The player enters carry distances for each club in metres or yards, then turns a compass dial to the wind and sees what distance the shot plays and what percentage of which club to hit. It also has separate yardages and notes for X-Golf simulator rounds, a scorecard and a wedge chart. Bottle green, white and brass, styled like a country club scorecard.">
+<meta name="claude:search" content="A golf yardage book and wind calculator. The player enters carry distances for each club in metres or yards, then turns a compass dial to the wind and sees what distance the shot plays and what percentage of which club to hit. It also has separate yardages and notes for X-Golf simulator rounds, a scorecard that saves as a picture to share, and a wedge chart. Bottle green, white and brass, styled like a country club scorecard.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Yardages">
@@ -86,6 +86,24 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
 .wedge td:first-child{font:400 19px/1.15 var(--serif);padding-right:6px;overflow-wrap:anywhere}
 
 #rows tr{scroll-margin:70px 0 110px}#rows tr td{transition:background .8s}#rows tr.moved td{background:#f3ead0;transition:none}
+/* Scorecard: all holes at once, and the picture */
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:22px;margin-top:10px}
+.grid>div{display:grid;grid-template-columns:22px 1fr 54px;align-items:center;gap:8px;min-height:54px;border-bottom:1px solid var(--rule)}
+.grid b{font-weight:500;color:var(--brassink);font-size:15px}
+.grid button{min-height:44px;border:0;background:none;color:var(--soft);font-size:15px;text-align:left;padding:0;white-space:nowrap}
+.grid input{width:46px;height:46px;justify-self:end;text-align:center;border:1px solid var(--rule);border-radius:4px;background:#fff;padding:0;font:400 24px/1 var(--serif);color:var(--green)}
+.grid input.un{border:2px solid var(--claret);border-radius:50%;color:var(--claret)}.grid input.ov{border:2px solid #5d7267;border-radius:2px}
+.card i.un2{border:3px double var(--claret);border-radius:50%;color:var(--claret)}.card i.ov2{border:3px double #8fa097}
+.grid input.un2{border:5px double var(--claret);border-radius:50%;color:var(--claret)}.grid input.ov2{border:5px double #5d7267;border-radius:2px}
+#entry{margin:16px 0 4px}
+dialog{width:min(600px,100vw);max-width:none;max-height:100dvh;margin:auto auto 0;border:0;border-top:3px solid var(--brass);padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:#fff;color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#09221ab0}
+dialog h2{margin:0;flex:1}dialog .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+dialog .shut{min-height:44px;border:0;background:none;color:var(--green);font-weight:600;padding:0 0 0 12px}
+#pic{display:block;width:100%;border-radius:4px}#pic.clear{background:linear-gradient(#6f8f9f,#4d7256 55%,#35573f);padding:10px}
+#pic{transition:opacity .15s}#pic.wait{opacity:.35}#picSave:disabled{opacity:.5}
+#roundOn .total:has(+[hidden]){border:0;margin:0;padding:0}
+#styles button{font-size:15px}dialog .f{margin-top:12px}
 /* Order: drag handle and auto-sort switch */
 #pg-yardage table:first-of-type .num{width:66px}#pg-yardage table:first-of-type th.x{width:36px}#pg-yardage th.g{width:32px}
 .grip{display:block;width:32px;height:50px;border:0;background:none;padding:0;color:#8b958f;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -237,24 +255,28 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
   <div id="roundOn" hidden>
     <div class="green"><div class="in">
       <div class="total"><b id="rTotal"></b><span id="rInfo"></span></div>
-      <div class="step"><button type="button" data-hole="-1" aria-label="Previous hole">&lsaquo;</button><div><b id="cHole"></b><span id="cName"></span></div><button type="button" data-hole="1" aria-label="Next hole">&rsaquo;</button></div>
+      <div class="step" id="cStep"><button type="button" data-hole="-1" aria-label="Previous hole">&lsaquo;</button><div><b id="cHole"></b><span id="cName"></span></div><button type="button" data-hole="1" aria-label="Next hole">&rsaquo;</button></div>
     </div></div>
     <div class="in pad">
+      <div class="pars" id="entry"><button type="button" data-entry="hole">Hole by hole</button><button type="button" data-entry="all">All holes</button></div>
+      <div id="byAll"><p class="hint">Type a score and it jumps to the next hole. Tap a par to change it.</p><div class="grid" id="allGrid"></div></div>
+      <div id="byHole">
       <div class="count"><span>Par</span><div class="pars" id="cPar"></div></div>
       <div class="count"><span>Score</span><div><button type="button" data-k="s" data-d="-1" aria-label="Score down">&minus;</button><output id="cS"></output><button type="button" data-k="s" data-d="1" aria-label="Score up">+</button></div></div>
       <div class="count"><span>Putts</span><div><button type="button" data-k="p" data-d="-1" aria-label="Putts down">&minus;</button><output id="cP"></output><button type="button" data-k="p" data-d="1" aria-label="Putts up">+</button></div></div>
       <div class="count" id="fwRow"><span>Fairway</span><div class="pars" id="cF"><button type="button" data-f="1">Hit</button><button type="button" data-f="0">Missed</button></div></div>
       <h2>Card</h2>
       <div id="cardTable"></div>
-      <div class="two" style="margin-top:18px"><button class="btn fill" id="finish" type="button">Finish round</button><button class="btn" id="scrap" type="button">Delete round</button></div>
+      </div>
+      <button class="btn" id="picNow" type="button" style="margin-top:18px">Make a picture</button>
+      <div class="two"><button class="btn fill" id="finish" type="button">Finish round</button><button class="btn" id="scrap" type="button">Delete round</button></div>
       <p class="hint" id="finishMsg">Greens are worked out for you from your score and putts.</p>
     </div>
   </div>
   <div id="roundOff">
     <div class="green"><div class="in">
-      <label class="say" for="startName">Course</label>
-      <input class="box" id="startName" list="courseNames" placeholder="Course name" autocomplete="off" style="color:var(--ink);margin:5px 0 10px">
-      <datalist id="courseNames"></datalist>
+      <label class="say" for="startName">Name this round</label>
+      <input class="box" id="startName" placeholder="Royal Melbourne" autocomplete="off" autocapitalize="words" spellcheck="false" style="color:var(--ink);margin:5px 0 10px">
       <div class="two" style="margin:0"><button class="gold" data-start="18" type="button">18 holes</button><button class="line" data-start="9" type="button">9 holes</button></div>
     </div></div>
   </div>
@@ -268,6 +290,16 @@ nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.5;st
   <button type="button" data-pg="pg-wind" data-title="Wind"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5Z"/></svg>Wind</button>
   <button type="button" data-pg="pg-card" data-title="Scorecard"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 14h16M12 8v13"/></svg>Scorecard</button>
 </nav>
+<dialog id="picBox" aria-labelledby="picTitle">
+  <div class="top"><h2 id="picTitle">Scorecard picture</h2><button class="shut" id="picShut" type="button">Done</button></div>
+  <img id="pic" alt="Your scorecard picture">
+  <div class="pars f" id="styles"><button type="button" data-style="green">Green</button><button type="button" data-style="white">White</button><button type="button" data-style="clear">See-through</button></div>
+  <button class="btn fill f" id="picSave" type="button">Save picture</button>
+  <p class="hint" id="picMsg" role="status">A menu opens. Choose Save Image to put it in your photos.</p>
+  <label class="l" for="picCourse">Course</label><input class="box" id="picCourse" autocomplete="off" autocapitalize="words" spellcheck="false">
+  <div class="two"><div><label class="l" for="picName">Name or handle</label><input class="box" id="picName" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourname"></div>
+  <div><label class="l" for="picDate">Date</label><input class="box" id="picDate" type="date"></div></div>
+</dialog>
 <button id="update" type="button" hidden>New version ready. Tap to update</button>
 
 <script>
@@ -711,11 +743,130 @@ function tally(hs) {
 const isGir = h => h.s - h.p <= h.par - 2;
 
 document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => {
-  const n = +b.dataset.start, name = $('startName').value.trim() || 'Round', same = x => x.name.toLowerCase() === name.toLowerCase() && x.h.length === n;
+  const n = +b.dataset.start, name = tidyName($('startName').value) || 'Round', same = x => x.name.toLowerCase() === name.toLowerCase() && x.h.length === n;
   const last = rounds.find(same);           // pars come from the last round played there
   round = { name, at: Date.now(), h: Array.from({ length: n }, (_, i) => ({ i: last ? holeNo(last.h[i], i) : i, par: last?.h[i].par || 4, s: null, p: null, f: null })) };
   $('startName').value = ''; cardTo(0); scrollTo(0, 0);
 }));
+const tidyName = t => { t = t.trim(); return t === t.toLowerCase() ? t.replace(/(^|[\s-])\p{Ll}/gu, x => x.toUpperCase()) : t; };
+// Circle a birdie, two circles for eagle or better; square a bogey, two squares for double or worse
+const mark = h => { const d = h.s ? h.s - h.par : 0; return d <= -2 ? 'un2' : d === -1 ? 'un' : d === 1 ? 'ov' : d >= 2 ? 'ov2' : ''; };
+
+function showTotals() {
+  const t = tally(round.h);
+  $('rTotal').textContent = t.n ? rel(t.rel) : 'Even';
+  $('rInfo').textContent = t.n ? t.s + ' shots' + (t.p ? ', ' + t.p + ' putts' : '') + ', through ' + t.n : 'Nothing scored yet';
+}
+function renderAll() {
+  const g = $('allGrid'); g.style.gridTemplateRows = 'repeat(9,auto)';
+  const boxes = [];
+  g.replaceChildren(...round.h.map((h, k) => {
+    const row = make('div'), no = make('b'), par = make('button'), box = make('input');
+    no.textContent = holeNo(h, k) + 1;
+    par.type = 'button';
+    const show = () => { par.textContent = 'Par ' + h.par; par.setAttribute('aria-label', 'Hole ' + no.textContent + ', par ' + h.par + '. Tap to change'); box.className = mark(h); };
+    par.addEventListener('click', () => { h.par = h.par >= 5 ? 3 : h.par + 1; if (h.par === 3) h.f = null; saveGolf(); show(); showTotals(); });
+    box.inputMode = 'numeric'; box.maxLength = 2; box.autocomplete = 'off'; box.value = h.s ?? ''; box.setAttribute('aria-label', 'Score, hole ' + no.textContent);
+    box.addEventListener('focus', () => box.select());
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/\D/g, ''); h.s = +box.value || null; saveGolf(); show(); showTotals();
+      if (box.value.length === 2 || +box.value > 1) boxes[k + 1] ? boxes[k + 1].focus() : box.blur();   // 1 waits, in case it is 10 or more
+    });
+    boxes.push(box); show(); row.append(no, par, box); return row;
+  }));
+}
+document.querySelectorAll('#entry button').forEach(b => b.addEventListener('click', () => { data.settings.entry = b.dataset.entry; save(); renderCard(); }));
+
+/* ---------- Scorecard picture ---------- */
+const PW = 1600, SERIF = 'Baskerville,"Libre Baskerville",Georgia,serif', SANS = '"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif';
+const STYLES = {
+  green: { bg: ['#14402f', '#09221a'], ink: '#ffffff', soft: '#cbd8d0', gold: '#dcbf7a', line: '#c9a96166', head: '#c9a9612b', un: '#f0d58e', ov: '#b9cac0' },
+  white: { bg: ['#ffffff', '#f8f5ea'], ink: '#0e2f25', soft: '#52645a', gold: '#8a6b28', line: '#c9a96199', head: '#0e2f2510', un: '#a3253a', ov: '#5d7267' },
+  clear: { ink: '#ffffff', soft: '#ffffff', gold: '#ffe7a8', line: '#ffffff88', head: '#ffffff26', un: '#ffe08a', ov: '#ffffff', shadow: true }
+};
+function drawCard(r, style, who) {
+  const nines = []; for (let i = 0; i < r.h.length; i += 9) nines.push(r.h.slice(i, i + 9));
+  const PH = 330 + nines.length * 244, k = 1.5, T = STYLES[style], c = make('canvas'), x = c.getContext('2d'), P = 72;
+  c.width = PW * k; c.height = PH * k; x.scale(k, k);
+  const round2 = (X, Y, W, H, R) => { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); };
+  const text = (t, X, Y, font, color, align = 'left') => { x.font = font; x.fillStyle = color; x.textAlign = align; x.fillText(t, X, Y); };
+  if (T.bg) { const g = x.createLinearGradient(0, 0, 0, PH); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]); round2(0, 0, PW, PH, 34); x.fillStyle = g; x.fill(); }
+  if (T.shadow) { x.shadowColor = '#000a'; x.shadowBlur = 14; x.shadowOffsetY = 2; }
+  x.strokeStyle = T.gold; x.lineWidth = 4; round2(20, 20, PW - 40, PH - 40, 22); x.stroke();
+  x.lineWidth = 1.5; round2(31, 31, PW - 62, PH - 62, 15); x.stroke();
+  // Crest
+  x.save(); x.translate(P, 76); x.scale(3.3, 3.3); x.lineWidth = 1.3; x.strokeStyle = T.gold; x.fillStyle = T.gold; x.lineCap = 'round';
+  x.stroke(new Path2D('M17 1.500C12 4 7 5 2 5v15c0 9 6 15 15 18.500C26 35 32 29 32 20V5C27 5 22 4 17 1.500Z')); x.stroke(new Path2D('M15 10v20M8 30c4-2.600 14-2.600 18 0')); x.fill(new Path2D('M15.500 10l10 3.800-10 3.800Z')); x.restore();
+  // Title block and total
+  const t = tally(r.h), big = t.n ? String(t.s) : '\u2013', under = t.n ? rel(t.rel) + (t.n < r.h.length ? ', through ' + t.n : '') : '';
+  text(big, PW - P, 192, '400 150px ' + SERIF, T.ink, 'right'); let room = PW - P - x.measureText(big).width;
+  text(under, PW - P, 246, '600 38px ' + SANS, T.gold, 'right'); room = Math.min(room, PW - P - x.measureText(under).width);
+  const X0 = P + 142, wide = room - X0 - 50; let size = 84;
+  do { x.font = `400 ${size}px ${SERIF}`; } while (x.measureText(r.name).width > wide && (size -= 2) > 40);
+  let title = r.name; while (x.measureText(title).width > wide) title = title.slice(0, -2).trimEnd() + '\u2026';
+  text(title, X0, 158, x.font, T.ink);
+  const when = new Date(r.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+  text([who, when].filter(Boolean).join('   \u00b7   '), X0 + 3, 216, '500 34px ' + SANS, T.soft);
+  // The nines
+  const L = 148, S = 128, CW = (PW - 2 * P - L - S) / 9;
+  nines.forEach((hs, n) => {
+    const Y = 290 + n * 244, W = L + CW * hs.length + S, rows = [50, 50, 112], H = 212;
+    round2(P, Y, W, H, 8); x.save(); x.clip(); x.shadowColor = 'transparent'; x.fillStyle = T.head; x.fillRect(P, Y, W, rows[0]); x.fillRect(P + W - S, Y, S, H); x.restore();
+    x.strokeStyle = T.line; x.lineWidth = 2; round2(P, Y, W, H, 8); x.stroke();
+    x.beginPath(); for (const y of [rows[0], rows[0] + rows[1]]) { x.moveTo(P, Y + y); x.lineTo(P + W, Y + y); }
+    for (let i = 0; i <= hs.length; i++) { x.moveTo(P + L + i * CW, Y); x.lineTo(P + L + i * CW, Y + H); } x.stroke();
+    const y1 = Y + 35, y2 = Y + 85, y3 = Y + 156, lab = '600 27px ' + SANS, sum = P + W - S / 2, q = tally(hs);
+    text('Hole', P + 24, y1, lab, T.gold); text('Par', P + 24, y2, '500 27px ' + SANS, T.soft); text('Score', P + 24, y3 + 10, lab, T.ink);
+    hs.forEach((h, i) => {
+      const m = P + L + (i + 0.5) * CW;
+      text(holeNo(h, n * 9 + i) + 1, m, y1, lab, T.gold, 'center'); text(h.par, m, y2, '500 27px ' + SANS, T.soft, 'center');
+      if (!h.s) return;
+      const k = mark(h), col = k.startsWith('un') ? T.un : T.ov;
+      x.strokeStyle = col; x.lineWidth = 3.5;
+      for (const R of k.endsWith('2') ? [43, 34] : k ? [38] : []) { x.beginPath(); k.startsWith('un') ? x.arc(m, y3, R, 0, 7) : x.rect(m - R + 2, y3 - R + 2, 2 * R - 4, 2 * R - 4); x.stroke(); }
+      text(h.s, m, y3 + (h.s > 9 ? 14 : 18), `400 ${h.s > 9 ? 42 : 54}px ${SERIF}`, k.startsWith('un') ? T.un : T.ink, 'center');
+    });
+    text(nines.length === 1 ? 'Total' : n ? 'In' : 'Out', sum, y1, lab, T.gold, 'center');
+    text(hs.reduce((a, h) => a + h.par, 0), sum, y2, '500 27px ' + SANS, T.soft, 'center');
+    if (q.n) text(q.s, sum, y3 + 19, '400 58px ' + SERIF, T.ink, 'center');
+  });
+  return c;
+}
+let pic = null, soon = 0;
+const paintSoon = () => { $('picSave').disabled = true; clearTimeout(soon); soon = setTimeout(paint, 300); };   // waits for a pause in typing
+function paint() {
+  const style = STYLES[data.settings.pic] ? data.settings.pic : 'green', r = pic.r, job = pic.job = {};
+  document.querySelectorAll('#styles button').forEach(b => { const on = b.dataset.style === style; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('picSave').disabled = true; $('pic').className = (style === 'clear' ? 'clear ' : '') + 'wait';
+  drawCard(r, style, (data.player || '').trim()).toBlob(b => {
+    if (!pic || pic.job !== job) return;
+    pic.file = new File([b], (r.name.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() || 'Round') + ' scorecard.png', { type: 'image/png' });
+    const old = $('pic').src; $('pic').src = URL.createObjectURL(b); if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+    $('pic').classList.remove('wait'); $('picSave').disabled = false;
+  }, 'image/png');
+}
+function openPic(r) {
+  const d = new Date(r.at), two = n => String(n).padStart(2, '0');
+  pic = { r }; $('picCourse').value = r.name; $('picName').value = data.player || ''; $('picDate').value = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  $('picMsg').textContent = 'A menu opens. Choose Save Image to put it in your photos.';
+  $('picBox').showModal(); $('picBox').scrollTop = 0; paint();
+}
+$('picShut').addEventListener('click', () => $('picBox').close());
+$('picBox').addEventListener('close', () => renderCard());
+$('picCourse').addEventListener('input', () => { pic.r.name = $('picCourse').value.trim() || 'Round'; saveGolf(); paintSoon(); });
+$('picName').addEventListener('input', () => { data.player = $('picName').value; save(); paintSoon(); });
+$('picDate').addEventListener('input', () => { const [y, m, d] = $('picDate').value.split('-').map(Number); if (d) { pic.r.at = new Date(y, m - 1, d, 12).getTime(); saveGolf(); paint(); } });
+document.querySelectorAll('#styles button').forEach(b => b.addEventListener('click', () => { data.settings.pic = b.dataset.style; save(); paint(); }));
+$('picSave').addEventListener('click', async () => {
+  const f = pic.file; if (!f) return;
+  if (navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') $('picMsg').textContent = 'The menu did not open. Press and hold the picture, then choose Save to Photos.'; }
+    return;
+  }
+  const a = make('a'); a.href = $('pic').src; a.download = f.name; a.click(); $('picMsg').textContent = 'Saved to your downloads.';
+});
+$('picNow').addEventListener('click', () => openPic(round));
+
 function cardTable(hs, now) {
   const t = make('table', 'card');
   t.innerHTML = '<thead><tr><th>Hole</th><th>Par</th><th>Score</th><th>Putts</th><th>Fairway</th><th>Green</th></tr></thead>';
@@ -723,7 +874,7 @@ function cardTable(hs, now) {
   const yes = v => v == null ? '' : v ? '\u2713' : '\u2013';
   const sum = (name, part) => { const s = tally(part); line([name, part.reduce((a, h) => a + h.par, 0), s.n ? s.s : '', s.n ? s.p : '', s.fwOf ? s.fw + '/' + s.fwOf : '', s.grOf ? s.gr + '/' + s.grOf : ''], 'sum'); };
   hs.forEach((h, i) => {
-    const s = make('i', h.s ? h.s < h.par ? 'un' : h.s > h.par ? 'ov' : '' : ''); s.textContent = h.s || '';
+    const s = make('i', mark(h)); s.textContent = h.s || '';
     const tr = line([holeNo(h, i) + 1, h.par, s, h.p ?? '', h.par > 3 ? yes(h.f) : '', h.s && h.p != null ? yes(isGir(h)) : ''], i === now ? 'now' : '');
     if (now != null) tr.addEventListener('click', () => { cardTo(i); scrollTo(0, 0); });
     if (hs.length > 9 && i === 8) sum('Out', hs.slice(0, 9));
@@ -736,9 +887,12 @@ function renderCard() {
   $('roundOn').hidden = !round; $('roundOff').hidden = !!round;
   if (round) {
     ri = Math.min(ri, round.h.length - 1);
-    const h = round.h[ri], t = tally(round.h);
-    $('rTotal').textContent = t.n ? rel(t.rel) : 'Even';
-    $('rInfo').textContent = t.n ? t.s + ' shots, ' + t.p + ' putts, through ' + t.n : 'Nothing scored yet';
+    const h = round.h[ri];
+    showTotals();
+    const all = data.settings.entry === 'all';
+    document.querySelectorAll('#entry button').forEach(b => { const on = (b.dataset.entry === 'all') === all; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('byAll').hidden = !all; $('byHole').hidden = $('cStep').hidden = all;
+    if (all) renderAll();
     $('cHole').textContent = 'Hole ' + (holeNo(h, ri) + 1); $('cName').textContent = round.name;
     parButtons($('cPar'), h.par, v => {
       h.par = v; if (v === 3) h.f = null;
@@ -749,18 +903,25 @@ function renderCard() {
     document.querySelectorAll('#cF button').forEach(b => { const on = h.f === +b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('cardTable').replaceChildren(cardTable(round.h, ri));
   } else {
-    $('courseNames').replaceChildren(...[...new Set(rounds.map(r => r.name).filter(x => x !== 'Round'))].map(x => new Option(x)));
   }
   $('past').replaceChildren(...(rounds.length ? rounds.map(r => {
     const t = tally(r.h), d = make('details'), s = make('summary'), w = make('div');
     d.style.margin = '0'; d.style.borderTop = '0';
     w.style.padding = '10px 0'; w.textContent = t.s + ' (' + rel(t.rel) + ')' + (t.n < r.h.length ? ', ' + t.n + ' holes' : '') + ' \u00b7 ' + r.name;
     const sm = make('small'); sm.style.cssText = 'display:block;font-weight:400;font-size:14px;color:var(--soft)';
-    sm.textContent = [new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }), t.p + ' putts', t.fwOf ? t.fw + '/' + t.fwOf + ' fairways' : '', t.grOf ? t.gr + '/' + t.grOf + ' greens' : ''].filter(Boolean).join(', ');
+    sm.textContent = [new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }), t.p ? t.p + ' putts' : '', t.fwOf ? t.fw + '/' + t.fwOf + ' fairways' : '', t.grOf ? t.gr + '/' + t.grOf + ' greens' : ''].filter(Boolean).join(', ');
     w.append(sm); s.append(w);
-    const del = make('button', 'btn'); del.type = 'button'; del.textContent = 'Delete this round'; del.style.margin = '12px 0';
+    const del = make('button', 'btn'); del.type = 'button'; del.textContent = 'Delete round'; del.style.margin = '12px 0';
     twoTap(del, 'Tap again to delete', () => { rounds = rounds.filter(x => x !== r); saveGolf(); renderCard(); });
-    d.append(s, cardTable(r.h), del); return d;
+    const shot = make('button', 'btn fill'), fix = make('button', 'btn'), two = make('div', 'two');
+    shot.type = fix.type = 'button'; shot.textContent = 'Make a picture'; fix.textContent = 'Edit scores';
+    shot.style.marginTop = '12px'; shot.addEventListener('click', () => openPic(r));
+    fix.addEventListener('click', () => {
+      if (round) { fix.textContent = 'Finish your current round first'; return; }
+      rounds = rounds.filter(x => x !== r); round = r; cardTo(0); scrollTo(0, 0);
+    });
+    del.style.margin = '0'; two.style.marginBottom = '14px'; two.append(fix, del);
+    d.append(s, cardTable(r.h), shot, two); return d;
   }) : [Object.assign(make('p', 'hint'), { textContent: 'Finished rounds show here.' })]));
 }
 document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
@@ -774,7 +935,7 @@ document.querySelectorAll('#cF button').forEach(b => b.addEventListener('click',
 }));
 $('finish').addEventListener('click', () => {
   if (!round.h.some(h => h.s)) { $('finishMsg').textContent = 'Enter at least one score first.'; return; }
-  rounds.unshift(round); round = null; ri = 0; saveGolf(); renderCard(); scrollTo(0, 0);
+  const done = round; rounds.unshift(done); round = null; ri = 0; saveGolf(); renderCard(); scrollTo(0, 0); openPic(done);
 });
 twoTap($('scrap'), 'Tap again', () => { round = null; ri = 0; saveGolf(); renderCard(); scrollTo(0, 0); });
 
